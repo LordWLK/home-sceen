@@ -37,6 +37,7 @@
   "moments": [
     { "jour": "05-14", "texte": "joyeux anniversaire" }
   ],
+  "decoNoel": true,
 
   "cinemas": [
     { "allocine": "P0086", "nom": "ugc lille" },

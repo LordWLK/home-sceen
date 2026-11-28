@@ -728,9 +728,9 @@
   .m-noel .deco-fete .fil-noel { display:block; }
   .deco-fete .no1 { left:338px; height:56px; }
   .deco-fete .no2 { left:374px; height:94px; -webkit-animation-duration:4.6s; animation-duration:4.6s; }
-  .deco-fete .no3 { left:656px; height:102px; -webkit-animation-duration:5.2s; animation-duration:5.2s; }
+  .deco-fete .no3 { left:656px; height:84px; -webkit-animation-duration:5.2s; animation-duration:5.2s; }
   .deco-fete .no4 { left:704px; height:60px; -webkit-animation-duration:4.1s; animation-duration:4.1s; }
-  .deco-fete .no5 { left:756px; height:126px; -webkit-animation-duration:4.9s; animation-duration:4.9s; }
+  .deco-fete .no5 { left:756px; height:72px; -webkit-animation-duration:4.9s; animation-duration:4.9s; }
   .m-noel .fil-noel .orn { bottom:-20px; width:20px; height:20px; margin-left:-10px; border-radius:50%; box-shadow:inset -3px -4px 0 rgba(0,0,0,.10); }
   .m-noel .fil-noel .orn:before { content:''; position:absolute; left:50%; top:-4px; width:6px; height:4px; margin-left:-3px; border-radius:1.5px; background:#c9a95c; }
   .m-noel .no1 .orn { background:#a03d2e; }
@@ -792,6 +792,94 @@
   .m-fete .date .fete .deco:before { content:''; position:absolute; left:0; top:-8px; width:5px; height:7px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:#b96f45; }
   .nuit.m-fete .date .fete .deco { background:#c9a95c; }
   .nuit.m-fete .date .fete .deco:before { background:#c98b60; }
+
+  /* ---------- saison de noël : de l'avent à l'épiphanie (classe s-noel sur body) ---------- */
+  @-webkit-keyframes scintille { 0%, 100% { opacity:1; } 50% { opacity:.4; } }
+  @keyframes scintille { 0%, 100% { opacity:1; } 50% { opacity:.4; } }
+  @-webkit-keyframes scintille-doux { 0%, 100% { opacity:1; } 50% { opacity:.72; } }
+  @keyframes scintille-doux { 0%, 100% { opacity:1; } 50% { opacity:.72; } }
+  @-webkit-keyframes flamme { from { -webkit-transform:scale(1, 1); opacity:1; } to { -webkit-transform:scale(.82, 1.12); opacity:.82; } }
+  @keyframes flamme { from { transform:scale(1, 1); opacity:1; } to { transform:scale(.82, 1.12); opacity:.82; } }
+
+  /* couronne de l'avent à côté du vœu : quatre bougies, une de plus chaque dimanche
+     (compte à rebours jusqu'au 19, puis « c'est bientôt noël » du 20 au 23, quatre bougies allumées) */
+  .m-avent .date .fete { color:#b96f45; }
+  .date .fete.avec-couronne { position:relative; padding-left:46px; }
+  /* hors du flux : la ligne garde sa hauteur et ne touche pas la pastille du ménage */
+  .date .fete .couronne { display:block; position:absolute; left:0; bottom:2px; width:36px; height:19px; }
+  .couronne:before { content:''; position:absolute; left:0; right:0; bottom:0; height:9px; border-radius:50%; background:#75815f; }
+  .couronne:after { content:''; position:absolute; left:6px; bottom:2px; width:3px; height:3px; border-radius:50%; background:#b96f45; box-shadow:10px 1px 0 #b96f45, 20px 0 0 #b96f45; }
+  .couronne i { position:absolute; bottom:6px; width:3.5px; height:10px; border-radius:1px; background:#c9a95c; }
+  .couronne i:nth-child(1) { left:5px; height:9px; }
+  .couronne i:nth-child(2) { left:13px; height:11px; }
+  .couronne i:nth-child(3) { left:20px; height:11px; }
+  .couronne i:nth-child(4) { left:28px; height:9px; }
+  .couronne i.on:after {
+    content:''; position:absolute; left:-1px; top:-8px; width:5.5px; height:7px;
+    border-radius:50% 50% 50% 50% / 62% 62% 38% 38%; background:#b96f45;
+    -webkit-transform-origin:50% 100%; transform-origin:50% 100%;
+    -webkit-animation:flamme 1.7s ease-in-out infinite alternate; animation:flamme 1.7s ease-in-out infinite alternate;
+  }
+  .couronne i.on:nth-child(2):after { -webkit-animation-duration:2.1s; animation-duration:2.1s; }
+  .couronne i.on:nth-child(3):after { -webkit-animation-duration:1.5s; animation-duration:1.5s; }
+  .couronne i.on:nth-child(4):after { -webkit-animation-duration:1.9s; animation-duration:1.9s; }
+  .nuit.m-avent .date .fete { color:#c98b60; }
+  .m-noel .couronne:before { background:#55654a; }
+  .m-noel .couronne:after { background:#a03d2e; box-shadow:10px 1px 0 #a03d2e, 20px 0 0 #a03d2e; }
+  .nuit .couronne:before { background:#7f8f6d; }
+  .nuit .couronne i { background:#d4b76e; }
+  .nuit .couronne i.on:after { background:#e39a5f; box-shadow:0 0 6px 1px rgba(227,154,95,.55); }
+  .nuit .couronne:after { background:#c96b52; box-shadow:10px 1px 0 #c96b52, 20px 0 0 #c96b52; }
+
+  /* guirlande guinguette en festons le long du bord haut, accrochée au pendentif */
+  .guirlande { display:none; position:absolute; left:0; top:0; width:1024px; height:60px; pointer-events:none; }
+  .s-noel .guirlande { display:block; }
+  .guirlande .feston { position:absolute; top:0; border-bottom:2px solid rgba(53,52,45,.46); border-radius:0 0 50% 50% / 0 0 100% 100%; }
+  .guirlande .fm { display:none; }
+  .pendentif.off ~ .guirlande .fm { display:block; }
+  .guirlande .amp { position:absolute; width:12px; height:18px; margin-left:-6px; }
+  .guirlande .amp:before { content:''; position:absolute; left:4px; top:0; width:4px; height:5px; border-radius:1px; background:#5f5b4f; }
+  .guirlande .amp i { position:absolute; left:0; top:4px; width:12px; height:13px; border-radius:50% 50% 50% 50% / 45% 45% 55% 55%; }
+  .guirlande .amp.c1 i { background:#c9a95c; }
+  .guirlande .amp.c2 i { background:#b96f45; }
+  .guirlande .amp.c3 i { background:#75815f; }
+  .guirlande .amp.t i { -webkit-animation:scintille-doux 4.2s ease-in-out infinite; animation:scintille-doux 4.2s ease-in-out infinite; }
+  .nuit .guirlande .amp.t i { -webkit-animation-name:scintille; animation-name:scintille; }
+  .nuit .guirlande .feston { border-bottom-color:rgba(232,226,211,.22); }
+  .nuit .guirlande .amp:before { background:#8f897a; }
+  .nuit .guirlande .amp.c1 i { background:#f2c96f; box-shadow:0 0 9px 2px rgba(242,201,111,.5); }
+  .nuit .guirlande .amp.c2 i { background:#ee9361; box-shadow:0 0 9px 2px rgba(238,147,97,.5); }
+  .nuit .guirlande .amp.c3 i { background:#bccb8e; box-shadow:0 0 9px 2px rgba(188,203,142,.42); }
+
+  /* arches : un chapelet de lumières tendu sous le bord de la neige, allumé seulement le soir */
+  #vue-principal .arch { position:relative; }
+  .lumieres { display:none; position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; }
+  .s-noel.nuit .lumieres { display:block; }
+  .lumieres i { position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:#f6dc98; box-shadow:0 0 7px 2px rgba(246,220,152,.45); }
+  .arch.sable .lumieres i { background:#fbe7b5; box-shadow:0 0 7px 2px rgba(251,231,181,.5); }
+  .lumieres i.t { -webkit-animation:scintille 3.8s ease-in-out infinite; animation:scintille 3.8s ease-in-out infinite; }
+  .lumieres i.f1 { opacity:.6; } .lumieres i.f2 { opacity:.3; }
+
+  /* neige : une couche en papier découpé sur le haut de chaque arche, quelques flocons autour */
+  /* la couche : un anneau blanc très épais dont le trou (rond, plus grand que l'arche et plus bas)
+     laisse voir l'arche ; le tout découpé à la forme du haut de l'arche. aucune couleur d'arche à suivre */
+  .neige { display:none; position:absolute; left:0; top:0; overflow:hidden; pointer-events:none; }
+  .s-noel .neige, .s-noel .flocons { display:block; }
+  .neige .anneau { position:absolute; border-radius:50%; border-style:solid; border-color:#fffdf7; }
+  .neige i { position:absolute; border-radius:50%; background:#fffdf7; }
+  .nuit .neige .anneau { border-color:#e6e0d1; }
+  .nuit .neige i { background:#e6e0d1; }
+  /* flocons en papier découpé : trois branches, une perle au bout de chacune */
+  .flocons { display:none; position:absolute; left:0; top:0; width:1024px; height:330px; pointer-events:none; }
+  .flocons i { position:absolute; color:#cdb991; }
+  .flocons i.o { color:#a9b58f; }
+  .flocons i.r { color:#d79d78; }
+  .flocons b { position:absolute; left:50%; top:0; width:2px; height:100%; margin-left:-1px; border-radius:1px; background:currentColor; }
+  .flocons b:before, .flocons b:after { content:''; position:absolute; left:-1.5px; width:5px; height:5px; border-radius:50%; background:currentColor; }
+  .flocons b:before { top:-1px; } .flocons b:after { bottom:-1px; }
+  .flocons b.b2 { -webkit-transform:rotate(60deg); transform:rotate(60deg); }
+  .flocons b.b3 { -webkit-transform:rotate(-60deg); transform:rotate(-60deg); }
+  .nuit .flocons i, .nuit .flocons i.o, .nuit .flocons i.r { color:#8d8676; }
   .nuit .music { background:#26251f; border:1px solid #46443a; color:#d8d2c4; }
   .nuit .vinyl { background:#1c1b17; }
   .nuit .vinyl:after { background:#c98b60; }
@@ -824,6 +912,8 @@
     <div class="meteo" id="meteo" onclick="return ouvrirMeteoMenu()">{{METEO}}</div>
 
     <div class="pendentif {{PEND_CLASS}}" id="z-pend">{{STUDIO_ITEMS}}</div>
+    <div class="guirlande" id="guirlande"></div>
+    <div class="flocons" id="flocons"></div>
 
     <div class="music {{MUSIC_CLASS}}" id="music">
       <div class="vinyl">
@@ -1038,19 +1128,116 @@
   // le serveur (open-meteo) ; repli 21 h → 7 h tant que la première synchro n'est pas là
   var soleil = { lever: 7 * 60, coucher: 21 * 60 };
   // moment de l'année (noël, 14 février…) : texte sur la ligne de date + classe sur body
-  var momentTexte = '', momentCls = '';
+  var momentTexte = '', momentCls = '', momentBougies = 0;
+  // saison (s-noel de l'avent à l'épiphanie) : guirlande, couronne… posée sur body
+  var saisonCls = '';
+  var dateHtml = '';
   function tick() {
     var d = new Date();
     document.getElementById('clock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
-    document.getElementById('date').innerHTML =
-      JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] +
-      (momentTexte ? '<span class="fete"><span class="deco"></span>' + momentTexte + '</span>' : '');
+    // motif du vœu ; pendant l'avent, une couronne de quatre bougies (une de plus chaque dimanche)
+    var motif = '<span class="deco"></span>';
+    if (momentBougies) {
+      motif = '<span class="couronne">';
+      for (var b = 0; b < 4; b++) { motif += b < momentBougies ? '<i class="on"></i>' : '<i></i>'; }
+      motif += '</span>';
+    }
+    var dh = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] +
+      (momentTexte ? '<span class="fete' + (momentBougies ? ' avec-couronne' : '') + '">' + motif + momentTexte + '</span>' : '');
+    // réécrit seulement quand ça change (sinon les flammes repartiraient de zéro chaque seconde)
+    if (dh !== dateHtml) { dateHtml = dh; document.getElementById('date').innerHTML = dh; }
     var mn = d.getHours() * 60 + d.getMinutes();
     var nuit = (mn >= soleil.coucher || mn < soleil.lever);
-    document.body.className = (nuit ? 'nuit' : '') + (momentCls ? ' ' + momentCls : '');
+    var cls = (nuit ? 'nuit' : '') + (momentCls ? ' ' + momentCls : '') + (saisonCls ? ' ' + saisonCls : '');
+    if (document.body.className !== cls) { document.body.className = cls; }
   }
   tick();
   setInterval(tick, 1000);
+
+  // décor de noël : dessiné une fois au chargement, montré seulement quand le
+  // serveur envoie la classe de saison (s-noel)
+  function decoNoel() {
+    var h = '', i, j, k = 0;
+    // guirlande : festons accrochés au bord haut et aux côtés du pendentif ;
+    // le feston du milieu ne se voit que si le pendentif est masqué
+    var g = document.getElementById('guirlande');
+    var festons = [[-30, 196, 30, ''], [196, 392, 23, ''], [392, 632, 22, ' fm'], [632, 828, 23, ''], [828, 1054, 30, '']];
+    for (i = 0; i < festons.length; i++) {
+      var x0 = festons[i][0], w = festons[i][1] - x0, p = festons[i][2], fm = festons[i][3];
+      h += '<span class="feston' + fm + '" style="left:' + x0 + 'px;width:' + w + 'px;height:' + p + 'px"></span>';
+      var n = Math.round(w / 34);
+      for (j = 1; j < n; j++) {
+        var x = x0 + w * j / n, u = (x - x0 - w / 2) / (w / 2);
+        if (x < 6 || x > 1018) { continue; }
+        var y = p * Math.sqrt(Math.max(0, 1 - u * u));
+        k++;
+        var del = ((k * 1.3) % 4.2).toFixed(1);
+        h += '<span class="amp c' + (k % 3 + 1) + (k % 3 === 1 ? ' t' : '') + fm + '" style="left:' + Math.round(x) +
+          'px;top:' + Math.round(y - 2) + 'px"><i style="-webkit-animation-delay:' + del + 's;animation-delay:' + del + 's"></i></span>';
+      }
+    }
+    if (g) { g.innerHTML = h; }
+
+    // arches de l'accueil : couche de neige sur le dessus, lumières tendues sous son bord
+    var arches = document.querySelectorAll('#vue-principal .arch');
+    for (i = 0; i < arches.length; i++) {
+      var el = arches[i], W = el.offsetWidth, r = W / 2, q;
+      if (!W) { continue; }
+      // neige : 15 px au sommet, s'amincit jusqu'à disparaître vers 55° de chaque côté ;
+      // le bord est le cercle du trou (rayon 170, centre plus bas que celui de l'arche)
+      var T = 15, R2 = 170, B = 90, cy = T + R2;
+
+      // lumières : sur un cercle parallèle au bord de la neige (16 px plus bas), une tous les
+      // 19 px, jusqu'à 12 px du bord de l'arche ; les deux dernières de chaque côté pâlissent
+      var RL = R2 - 16, pts = [];
+      for (q = 0; q < 40; q++) {
+        var ph1 = q * 19 / RL, lx = RL * Math.sin(ph1), ly = cy - RL * Math.cos(ph1);
+        if (ly > r || Math.sqrt(lx * lx + (ly - r) * (ly - r)) > r - 12) { break; }
+        pts.push([lx, ly]);
+      }
+      var s = '', m = pts.length;
+      for (q = 1 - m; q <= m - 1; q++) {
+        var pt = pts[Math.abs(q)], reste = m - 1 - Math.abs(q);
+        var cl = reste === 0 ? 'f2' : (reste === 1 ? 'f1' : (Math.abs(q) % 3 === 1 ? 't' : ''));
+        var dl = ((Math.abs(q) % 4) * 0.9 + (q < 0 ? 0.4 : 0)).toFixed(1);
+        s += '<i' + (cl ? ' class="' + cl + '"' : '') + ' style="left:' + (r + (q < 0 ? -pt[0] : pt[0])).toFixed(1) +
+          'px;top:' + pt[1].toFixed(1) + 'px' + (cl === 't' ? ';-webkit-animation-delay:' + dl + 's;animation-delay:' + dl + 's' : '') + '"></i>';
+      }
+      var lum = document.createElement('span');
+      lum.className = 'lumieres';
+      lum.innerHTML = s;
+      el.appendChild(lum);
+
+      var nv = '<span class="anneau" style="left:' + (r - R2 - B) + 'px;top:' + (T - B) + 'px;width:' + 2 * (R2 + B) +
+        'px;height:' + 2 * (R2 + B) + 'px;border-width:' + B + 'px"></span>';
+      // quelques bosses sur le bord pour un contour de neige
+      var bosses = [[-37, 4], [-27, 7], [-15, 6], [-4, 9], [8, 6], [19, 8], [30, 6], [39, 4]];
+      for (q = 0; q < bosses.length; q++) {
+        var ph = bosses[q][0] * Math.PI / 180, rb = bosses[q][1], dc = R2 + 0.25 * rb;
+        var bx = r + dc * Math.sin(ph), by = cy - dc * Math.cos(ph);
+        nv += '<i style="left:' + (bx - rb).toFixed(1) + 'px;top:' + (by - rb).toFixed(1) + 'px;width:' + 2 * rb + 'px;height:' + 2 * rb + 'px"></i>';
+      }
+      var nz = document.createElement('span');
+      nz.className = 'neige';
+      nz.style.width = W + 'px';
+      nz.style.height = r + 'px';
+      nz.style.borderRadius = r + 'px ' + r + 'px 0 0';
+      nz.innerHTML = nv;
+      el.appendChild(nz);
+    }
+
+    // flocons en papier découpé dans les respirations de l'accueil, sous la guirlande et à l'écart
+    // des textes et des boules du 20 au 26 décembre : [x, y, taille, teinte]
+    var fl = [[356, 150, 20, ' o'], [410, 202, 14, ' r'], [578, 140, 14, ''], [352, 322, 16, ''], [676, 322, 13, ' o'], [990, 236, 15, ' r']];
+    h = '';
+    for (i = 0; i < fl.length; i++) {
+      h += '<i class="' + fl[i][3] + '" style="left:' + fl[i][0] + 'px;top:' + fl[i][1] + 'px;width:' + fl[i][2] + 'px;height:' + fl[i][2] +
+        'px"><b></b><b class="b2"></b><b class="b3"></b></i>';
+    }
+    var fz = document.getElementById('flocons');
+    if (fz) { fz.innerHTML = h; }
+  }
+  decoNoel();
 
   // musique : commandes et rafraîchissement léger sans recharger la page
   var dernierTitre = '';
@@ -1167,6 +1354,8 @@
             chContenu(d);
             momentTexte = String((d.moment && d.moment.texte) || '').replace(/</g, '&lt;');
             momentCls = (d.moment && d.moment.cls) || '';
+            momentBougies = (d.moment && d.moment.bougies) || 0;
+            saisonCls = String(d.saison || '');
             tick();
             majSante(d.figees);
             premierContenu = false;
