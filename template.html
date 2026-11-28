@@ -1128,7 +1128,8 @@
   // le serveur (open-meteo) ; repli 21 h → 7 h tant que la première synchro n'est pas là
   var soleil = { lever: 7 * 60, coucher: 21 * 60 };
   // moment de l'année (noël, 14 février…) : texte sur la ligne de date + classe sur body
-  var momentTexte = '', momentCls = '', momentBougies = 0;
+  // couronne de l'avent : présente dès que le serveur envoie un nombre de bougies (0 la veille)
+  var momentTexte = '', momentCls = '', momentCouronne = false, momentBougies = 0;
   // saison (s-noel de l'avent à l'épiphanie) : guirlande, couronne… posée sur body
   var saisonCls = '';
   var dateHtml = '';
@@ -1137,13 +1138,13 @@
     document.getElementById('clock').innerHTML = pad(d.getHours()) + ':' + pad(d.getMinutes());
     // motif du vœu ; pendant l'avent, une couronne de quatre bougies (une de plus chaque dimanche)
     var motif = '<span class="deco"></span>';
-    if (momentBougies) {
+    if (momentCouronne) {
       motif = '<span class="couronne">';
       for (var b = 0; b < 4; b++) { motif += b < momentBougies ? '<i class="on"></i>' : '<i></i>'; }
       motif += '</span>';
     }
     var dh = JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()] +
-      (momentTexte ? '<span class="fete' + (momentBougies ? ' avec-couronne' : '') + '">' + motif + momentTexte + '</span>' : '');
+      (momentTexte ? '<span class="fete' + (momentCouronne ? ' avec-couronne' : '') + '">' + motif + momentTexte + '</span>' : '');
     // réécrit seulement quand ça change (sinon les flammes repartiraient de zéro chaque seconde)
     if (dh !== dateHtml) { dateHtml = dh; document.getElementById('date').innerHTML = dh; }
     var mn = d.getHours() * 60 + d.getMinutes();
@@ -1354,7 +1355,8 @@
             chContenu(d);
             momentTexte = String((d.moment && d.moment.texte) || '').replace(/</g, '&lt;');
             momentCls = (d.moment && d.moment.cls) || '';
-            momentBougies = (d.moment && d.moment.bougies) || 0;
+            momentCouronne = !!(d.moment && typeof d.moment.bougies === 'number');
+            momentBougies = momentCouronne ? d.moment.bougies : 0;
             saisonCls = String(d.saison || '');
             tick();
             majSante(d.figees);

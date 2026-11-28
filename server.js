@@ -272,17 +272,18 @@ function momentDuJour() {
   // les moments personnalisés (anniversaires…) priment sur les fêtes du calendrier
   const perso = (CFG.moments || []).find(m => m && m.jour === md && m.texte);
   if (perso) return { cls: 'm-fete', texte: String(perso.texte).toLowerCase() };
-  // avent : une couronne de quatre bougies, une de plus allumée chaque dimanche ; compte à
-  // rebours jusqu'au 19 décembre, puis « c'est bientôt noël » du 20 au 23 avec la couronne
+  // avent : une couronne de quatre bougies, une de plus allumée chaque dimanche (la veille du
+  // premier dimanche, elle est là, toutes bougies éteintes) ; compte à rebours jusqu'au
+  // 19 décembre, puis « c'est bientôt noël » du 20 au 23 avec la couronne
   const t = Date.UTC(+p.year, +p.month - 1, +p.day);
   const debut = premierDimancheAvent(+p.year);
-  const bougies = Math.min(4, Math.floor((t - debut) / (7 * 864e5)) + 1);
+  const bougies = Math.max(0, Math.min(4, Math.floor((t - debut) / (7 * 864e5)) + 1));
   if (md >= '12-20' && md <= '12-23') return { cls: 'm-noel', texte: "c'est bientôt noël", bougies };
   if (md >= '12-24' && md <= '12-26') return { cls: 'm-noel', texte: 'joyeux noël' };
   if (md === '12-31') return { cls: 'm-fete', texte: 'bonne saint-sylvestre' };
   if (md === '01-01') return { cls: 'm-fete', texte: 'bonne année' };
   if (md === '02-14') return { cls: 'm-coeur', texte: 'joyeuse saint-valentin' };
-  if (t >= debut && md <= '12-19') {
+  if (t >= debut - 864e5 && md <= '12-19') {
     const jours = Math.round((Date.UTC(+p.year, 11, 25) - t) / 864e5);
     return { cls: 'm-avent', texte: 'noël dans ' + jours + ' jours', bougies };
   }
@@ -296,14 +297,15 @@ function premierDimancheAvent(annee) {
   return noel - (jour === 0 ? 7 : jour) * 864e5 - 21 * 864e5;
 }
 
-// saison de noël, du premier dimanche de l'avent à l'épiphanie : classe posée sur body
-// (guirlande et décor de l'accueil) ; config.decoNoel = false pour s'en passer
+// saison de noël, de la veille du premier dimanche de l'avent (on décore le samedi) à
+// l'épiphanie : classe posée sur body (guirlande et décor de l'accueil) ;
+// config.decoNoel = false pour s'en passer
 function saisonDuJour() {
   if (CFG.decoNoel === false) return '';
   const p = parisParts(new Date());
   const md = p.month + '-' + p.day;
   const t = Date.UTC(+p.year, +p.month - 1, +p.day);
-  return (t >= premierDimancheAvent(+p.year) || md <= '01-06') ? 's-noel' : '';
+  return (t >= premierDimancheAvent(+p.year) - 864e5 || md <= '01-06') ? 's-noel' : '';
 }
 
 /* ============================================================
