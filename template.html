@@ -860,15 +860,13 @@
   .lumieres i.t { -webkit-animation:scintille 3.8s ease-in-out infinite; animation:scintille 3.8s ease-in-out infinite; }
   .lumieres i.f1 { opacity:.6; } .lumieres i.f2 { opacity:.3; }
 
-  /* neige : une couche en papier découpé sur le haut de chaque arche, quelques flocons autour */
-  /* la couche : un anneau blanc très épais dont le trou (rond, plus grand que l'arche et plus bas)
-     laisse voir l'arche ; le tout découpé à la forme du haut de l'arche. aucune couleur d'arche à suivre */
-  .neige { display:none; position:absolute; left:0; top:0; overflow:hidden; pointer-events:none; }
+  /* neige : une couche en papier découpé sur le haut de chaque arche, quelques flocons autour.
+     la couche est un croissant dessiné en svg : safari ios 9 ne découpe pas une boîte arrondie
+     (overflow:hidden + border-radius) posée sur des éléments animés, elle sortait en rectangle */
+  .neige { display:none; position:absolute; pointer-events:none; }
   .s-noel .neige, .s-noel .flocons { display:block; }
-  .neige .anneau { position:absolute; border-radius:50%; border-style:solid; border-color:#fffdf7; }
-  .neige i { position:absolute; border-radius:50%; background:#fffdf7; }
-  .nuit .neige .anneau { border-color:#e6e0d1; }
-  .nuit .neige i { background:#e6e0d1; }
+  .neige path, .neige circle { fill:#fffdf7; }
+  .nuit .neige path, .nuit .neige circle { fill:#e6e0d1; }
   /* flocons en papier découpé : trois branches, une perle au bout de chacune */
   .flocons { display:none; position:absolute; left:0; top:0; width:1024px; height:330px; pointer-events:none; }
   .flocons i { position:absolute; color:#cdb991; }
@@ -1158,7 +1156,7 @@
   // décor de noël : dessiné une fois au chargement, montré seulement quand le
   // serveur envoie la classe de saison (s-noel)
   function decoNoel() {
-    var h = '', i, j, k = 0;
+    var h = '', i, j, k = 0, SVGNS = 'http://www.w3.org/2000/svg';
     // guirlande : festons accrochés au bord haut et aux côtés du pendentif ;
     // le feston du milieu ne se voit que si le pendentif est masqué
     var g = document.getElementById('guirlande');
@@ -1186,7 +1184,7 @@
       if (!W) { continue; }
       // neige : 15 px au sommet, s'amincit jusqu'à disparaître vers 55° de chaque côté ;
       // le bord est le cercle du trou (rayon 170, centre plus bas que celui de l'arche)
-      var T = 15, R2 = 170, B = 90, cy = T + R2;
+      var T = 15, R2 = 170, cy = T + R2;
 
       // lumières : sur un cercle parallèle au bord de la neige (16 px plus bas), une tous les
       // 19 px, jusqu'à 12 px du bord de l'arche ; les deux dernières de chaque côté pâlissent
@@ -1209,22 +1207,35 @@
       lum.innerHTML = s;
       el.appendChild(lum);
 
-      var nv = '<span class="anneau" style="left:' + (r - R2 - B) + 'px;top:' + (T - B) + 'px;width:' + 2 * (R2 + B) +
-        'px;height:' + 2 * (R2 + B) + 'px;border-width:' + B + 'px"></span>';
+      // la couche : croissant entre le cercle de l'arche (remonté de 1,5 px, pour couvrir son bord)
+      // et le cercle du bas ; les deux se coupent vers 55°, où la neige s'arrête net
+      var up = 1.5, mg = 8;
+      var yi = (r * r - R2 * R2 - (r - up) * (r - up) + cy * cy) / (2 * (cy - r + up));
+      var dx = Math.sqrt(R2 * R2 - (yi - cy) * (yi - cy));
+      var sv = document.createElementNS(SVGNS, 'svg');
+      sv.setAttribute('class', 'neige');
+      sv.setAttribute('width', W + 2 * mg);
+      sv.setAttribute('height', Math.ceil(yi + 2 * mg));
+      sv.setAttribute('style', 'left:' + -mg + 'px;top:' + -mg + 'px');
+      var gr = document.createElementNS(SVGNS, 'g');
+      gr.setAttribute('transform', 'translate(' + mg + ',' + mg + ')');
+      var pa = document.createElementNS(SVGNS, 'path');
+      pa.setAttribute('d', 'M' + (r - dx).toFixed(1) + ',' + yi.toFixed(1) +
+        ' A' + r + ',' + r + ' 0 0 1 ' + (r + dx).toFixed(1) + ',' + yi.toFixed(1) +
+        ' A' + R2 + ',' + R2 + ' 0 0 0 ' + (r - dx).toFixed(1) + ',' + yi.toFixed(1) + ' Z');
+      gr.appendChild(pa);
       // quelques bosses sur le bord pour un contour de neige
-      var bosses = [[-37, 4], [-27, 7], [-15, 6], [-4, 9], [8, 6], [19, 8], [30, 6], [39, 4]];
+      var bosses = [[-35, 3], [-27, 7], [-15, 6], [-4, 9], [8, 6], [19, 8], [30, 6], [36, 3]];
       for (q = 0; q < bosses.length; q++) {
         var ph = bosses[q][0] * Math.PI / 180, rb = bosses[q][1], dc = R2 + 0.25 * rb;
-        var bx = r + dc * Math.sin(ph), by = cy - dc * Math.cos(ph);
-        nv += '<i style="left:' + (bx - rb).toFixed(1) + 'px;top:' + (by - rb).toFixed(1) + 'px;width:' + 2 * rb + 'px;height:' + 2 * rb + 'px"></i>';
+        var bo = document.createElementNS(SVGNS, 'circle');
+        bo.setAttribute('cx', (r + dc * Math.sin(ph)).toFixed(1));
+        bo.setAttribute('cy', (cy - dc * Math.cos(ph)).toFixed(1));
+        bo.setAttribute('r', rb);
+        gr.appendChild(bo);
       }
-      var nz = document.createElement('span');
-      nz.className = 'neige';
-      nz.style.width = W + 'px';
-      nz.style.height = r + 'px';
-      nz.style.borderRadius = r + 'px ' + r + 'px 0 0';
-      nz.innerHTML = nv;
-      el.appendChild(nz);
+      sv.appendChild(gr);
+      el.appendChild(sv);
     }
 
     // flocons en papier découpé dans les respirations de l'accueil, sous la guirlande et à l'écart
