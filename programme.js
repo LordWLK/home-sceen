@@ -107,14 +107,34 @@ function verifier(def) {
     if (!(m >= 4 * 60 && m <= 12 * 60) || m % PAS) err.push('réveil ' + k + ' hors limites');
   });
   def.groupes.forEach(g => {
-    [g.base].concat(g.plages.map(p => p.t)).forEach(t => {
+    const toutes = g.plages;
+    [g.base].concat(toutes.map(p => p.t)).forEach(t => {
       if (!(typeof t === 'number' && t >= BORNES.min && t <= BORNES.max)) err.push(g.nom + ' : température hors limites');
     });
-    g.plages.forEach(p => {
+    toutes.forEach(p => {
       [p.de, p.a].forEach(h => { if (minutes(h, 480) % PAS) err.push(g.nom + ' : heure ' + h + ' hors quart d\'heure'); });
     });
+    try { controler(def, g); } catch (e) { err.push(g.nom + ' : ' + e.message); }
   });
   return err;
+}
+
+/* une plage dure au moins un quart d'heure et moins de 24 h, et reste visible : aucune autre ne la
+   recouvre entièrement. une plage vide un type de jour (fin avant début, réveil tardif) est permise */
+function controler(def, g) {
+  ['semaine', 'weekend'].forEach(quel => {
+    const rv = minutes(def.reveil[quel], 0), liste = g.plages;
+    const j = quel === 'weekend' ? 6 : 1, s = semaineGroupe(def, g), vues = {};
+    for (let k = j * 1440; k < (j + 1) * 1440; k++) vues[s.src[k]] = (vues[s.src[k]] || 0) + 1;
+    liste.forEach((p, i) => {
+      const de = minutes(p.de, rv), l = minutes(p.a, rv) - de;
+      if (l <= 0) return;
+      if (de < 0 || de >= 1440) throw new Error('le début d\'une plage doit rester dans la journée');
+      if (l < PAS) throw new Error('une plage dure au moins un quart d\'heure');
+      if (l > 1440 - PAS) throw new Error('une plage dure moins de 24 h');
+      if ((vues[i] || 0) < PAS) throw new Error('une plage en recouvrirait une autre');
+    });
+  });
 }
 
 /* ---------- compilation en planning netatmo ----------
@@ -201,6 +221,16 @@ function journee(def, g, quel) {
   return segs.map(x => ({ de: x.de, a: x.a, t: x.t, i: x.i, tTxt: degres(x.t), deTxt: hm(x.de), aTxt: hm(x.a) }));
 }
 
+// plages en minutes d'un type de jour (fin après minuit : 1500 = 1 h du lendemain), si début ou fin
+// suivent le réveil, et les heures telles qu'écrites : deux plages collées partagent la même
+function resolues(def, g, quel) {
+  const rv = minutes(def.reveil[quel], 0);
+  return g.plages.map(p => ({
+    de: minutes(p.de, rv), a: minutes(p.a, rv), t: p.t,
+    lieDe: /^r[+-]\d+$/.test(String(p.de)), lieA: /^r[+-]\d+$/.test(String(p.a)), deX: String(p.de), aX: String(p.a),
+  }));
+}
+
 /* résumé envoyé à l'écran : groupes, pièces reconnues, journées types, réveils */
 function apercu(def, pieces) {
   const rep = repartir(def, pieces);
@@ -216,10 +246,12 @@ function apercu(def, pieces) {
       cle: g.cle, nom: g.nom, base: g.base,
       pieces: rep.liste.filter(p => p.groupe === g.cle).map(p => p.nom),
       semaine: journee(def, g, 'semaine'), weekend: journee(def, g, 'weekend'),
-      plages: g.plages.length, ordre: gi,
+      // plages en minutes de chaque type de jour, pour régler début, fin et température à l'écran
+      plagesJour: { semaine: resolues(def, g, 'semaine'), weekend: resolues(def, g, 'weekend') },
+      ordre: gi,
     })),
     repartition: rep.liste,
-    nbZones: comp.nbZones || 0, nbCreneaux: comp.nbCreneaux || 0,
+    nbZones: comp.nbZones || 0, nbCreneaux: comp.nbCreneaux || 0, maxZones: MAX_ZONES,
     erreur: comp.erreur || null,
     bornes: BORNES,
   };
@@ -236,6 +268,57 @@ function changerTemp(def, cleGroupe, i, t) {
   else throw new Error('plage inconnue');
   return t;
 }
+/* retouche d'une plage : début et fin en minutes d'un jour de semaine (la fin peut passer minuit),
+   température. la semaine et le week-end partagent leurs plages : netatmo n'accepte que 12
+   combinaisons de températures par planning, et des plages propres au week-end les épuiseraient
+   vite. les horaires se règlent donc sur la semaine, et le week-end suit avec son propre réveil
+   (une heure liée au réveil le reste) ; la température se règle de partout.
+   la plage collée à la bordure déplacée suit (même heure écrite, ou même minute ce jour-là) :
+   ni trou, ni chevauchement. i = -1 : la base (température hors plage). */
+function changerPlage(def, cleGroupe, quel, i, n) {
+  const g = def.groupes.find(x => x.cle === cleGroupe);
+  if (!g) throw new Error('groupe inconnu');
+  if (quel !== 'semaine' && quel !== 'weekend') throw new Error('jour inconnu');
+  const borne = t => Math.min(BORNES.max, Math.max(BORNES.min, Math.round(t * 2) / 2));
+  if (i === -1) {
+    if (!isFinite(n.t)) throw new Error('température invalide');
+    g.base = borne(n.t);
+    return;
+  }
+  const p = g.plages[i];
+  if (!p) throw new Error('plage inconnue');
+  const quart = m => Math.round(m / PAS) * PAS;
+  // les heures reçues sont celles du jour affiché ; le week-end, elles ne peuvent pas changer
+  const rvAffiche = minutes(def.reveil[quel], 0);
+  const change = (h, m) => isFinite(m) && quart(m) !== minutes(h, rvAffiche);
+  if (quel !== 'semaine' && (change(p.de, n.de) || change(p.a, n.a))) throw new Error('les horaires se règlent sur la vue en semaine');
+  const rv = minutes(def.reveil.semaine, 0);
+  const bouge = (h, m) => quel === 'semaine' && change(h, m);
+  const lie = h => /^r[+-]\d+$/.test(String(h));
+  // une heure liée au réveil reste liée au réveil ; les autres s'écrivent 'HH:MM' ('25:00' passé minuit)
+  const ecrire = (ancien, m) => (lie(ancien) ? 'r' + (m >= rv ? '+' : '-') + Math.abs(m - rv) : hhmm(m));
+  const pleine = q => minutes(q.a, rv) > minutes(q.de, rv);
+  // q touche la bordure b de la plage retouchée : même heure écrite, ou même minute en semaine
+  const colle = (h, b) => String(h) === String(b) || (minutes(h, rv) - minutes(b, rv)) % 1440 === 0;
+  if (bouge(p.de, n.de)) {
+    const x = quart(n.de);
+    if (x < 0 || x >= 1440) throw new Error('le début doit rester dans la journée');
+    const d = x - minutes(p.de, rv), b = p.de;
+    g.plages.forEach((q, k) => { if (k !== i && pleine(q) && colle(q.a, b)) q.a = ecrire(q.a, minutes(q.a, rv) + d); });
+    p.de = ecrire(p.de, x);
+  }
+  if (bouge(p.a, n.a)) {
+    const x = quart(n.a);
+    if (x <= 0 || x > 2 * 1440) throw new Error('fin hors de la journée');
+    const d = x - minutes(p.a, rv), b = p.a;
+    g.plages.forEach((q, k) => { if (k !== i && (pleine(q) || String(q.de) === String(b)) && colle(q.de, b)) q.de = ecrire(q.de, minutes(q.de, rv) + d); });
+    p.a = ecrire(p.a, x);
+  }
+  if (isFinite(n.t)) p.t = borne(n.t);
+  if (minutes(p.a, rv) - minutes(p.de, rv) < PAS) throw new Error('une plage dure au moins un quart d\'heure');
+  controler(def, g);
+}
+
 function changerReveil(def, quel, min) {
   if (quel !== 'semaine' && quel !== 'weekend') throw new Error('jour inconnu');
   min = Math.round(min / PAS) * PAS;
@@ -246,6 +329,6 @@ function changerReveil(def, quel, min) {
 
 module.exports = {
   DEFAUT, BORNES, MAX_ZONES, MAX_CRENEAUX,
-  copie, sansAccents, minutes, repartir, semaineGroupe, verifier, compiler, journee, apercu,
-  changerTemp, changerReveil, hm, degres,
+  copie, sansAccents, minutes, repartir, semaineGroupe, verifier, controler, compiler, journee, apercu,
+  resolues, changerTemp, changerPlage, changerReveil, hm, degres,
 };

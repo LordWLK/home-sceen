@@ -1236,6 +1236,34 @@ async function envoyerPlanning() {
   return topoChauffage(true);
 }
 
+/* une retouche d'horaire demande plus de combinaisons que netatmo n'en accepte : on cherche,
+   autour de l'heure voulue, les deux plus proches qui passent (souvent celles où une autre pièce
+   change déjà), pour les proposer à l'écran */
+function heuresPossibles(def, q, topo) {
+  const cle = q.get('g'), quel = q.get('j'), i = parseInt(q.get('i'), 10);
+  const g = def.groupes.find(x => x.cle === cle);
+  if (!g || !(i >= 0) || (quel !== 'semaine' && quel !== 'weekend')) return [];
+  const cur = programme.resolues(def, g, quel)[i];
+  if (!cur) return [];
+  const lu = k => (q.has(k) && q.get(k) !== '' ? parseFloat(q.get(k)) : NaN);
+  const de = lu('de'), a = lu('a'), t = lu('t');
+  const champ = isFinite(de) && de !== cur.de ? 'de' : (isFinite(a) && a !== cur.a ? 'a' : null);
+  if (!champ) return [];
+  const voulu = champ === 'de' ? de : a, ok = [];
+  for (let d = 15; d <= 180 && ok.length < 2; d += 15) {
+    for (const sens of [-1, 1]) {
+      const m = voulu + sens * d;
+      if (ok.length >= 2 || m === cur[champ]) continue;
+      const essai = programme.copie(def);
+      try {
+        programme.changerPlage(essai, cle, quel, i, { de: champ === 'de' ? m : cur.de, a: champ === 'a' ? m : cur.a, t: isFinite(t) ? t : cur.t });
+        if (!programme.compiler(essai, topo.pieces, topo.programme).erreur) ok.push(m);
+      } catch (e) { /* heure impossible pour cette plage */ }
+    }
+  }
+  return ok;
+}
+
 let chDerniereRetouche = 0;
 async function commandePlanning(action, q) {
   if (!chauffageActif()) throw new Error('chauffage non configuré');
@@ -1243,15 +1271,23 @@ async function commandePlanning(action, q) {
   chDerniereRetouche = Date.now();
   let topo = await topoChauffage(false);
   const etatAvant = apercuPlanning(topo).etat;
-  if (action === 'temp' || action === 'reveil' || action === 'origine') {
+  if (/^(temp|plage|reveil|origine)$/.test(action)) {
     const sauve = programme.copie(chPlanning.def);
+    const nombre = k => (q.has(k) && q.get(k) !== '' ? parseFloat(q.get(k)) : NaN);
     try {
       if (action === 'temp') programme.changerTemp(chPlanning.def, q.get('g'), parseInt(q.get('i'), 10), parseFloat(q.get('t')));
-      else if (action === 'reveil') programme.changerReveil(chPlanning.def, q.get('j'), programme.minutes(q.get('h') || '', 0));
+      else if (action === 'plage') {
+        programme.changerPlage(chPlanning.def, q.get('g'), q.get('j'), parseInt(q.get('i'), 10), { de: nombre('de'), a: nombre('a'), t: nombre('t') });
+      } else if (action === 'reveil') programme.changerReveil(chPlanning.def, q.get('j'), programme.minutes(q.get('h') || '', 0));
       else chPlanning.def = programme.copie(programme.DEFAUT);
       const err = programme.verifier(chPlanning.def);
       if (err.length) throw new ErreurEcran(err[0]);
       const comp = programme.compiler(chPlanning.def, topo.pieces, topo.programme);
+      if (comp.erreur && action === 'plage' && comp.nbZones > programme.MAX_ZONES) {
+        const sug = heuresPossibles(sauve, q, topo).map(m => programme.hm(m));
+        throw new ErreurEcran('netatmo accepte ' + programme.MAX_ZONES + ' combinaisons de températures, il en faudrait ' + comp.nbZones +
+          (sug.length ? ' : essaie ' + sug.join(' ou ') : ' : cale cet horaire sur celui d\'une autre pièce'));
+      }
       if (comp.erreur) throw new ErreurEcran(comp.erreur);
     } catch (e) { chPlanning.def = sauve; throw e instanceof ErreurEcran ? e : new ErreurEcran(e.message); }
     chPlanning.modifie = action !== 'origine';
@@ -1535,9 +1571,11 @@ const serveur = http.createServer(async (req, res) => {
         json(res, { ok: false, erreur: e.message });
       }
 
-    } else if (/^\/chauffage\/planning\/(appliquer|temp|reveil|ancien|origine)$/.test(route)) {
-      // programme maison : appliquer, retoucher une température (?g=groupe&i=plage&t=21.5, i=-1 la base),
-      // décaler un réveil (?j=semaine|weekend&h=07:45), revenir à l'ancien planning, ou au programme d'origine
+    } else if (/^\/chauffage\/planning\/(appliquer|temp|plage|reveil|ancien|origine)$/.test(route)) {
+      // programme maison : appliquer ; retoucher une plage telle qu'affichée un type de jour
+      // (?g=groupe&j=semaine|weekend&i=plage&de=420&a=690&t=21.5 en minutes du jour, i=-1 la base),
+      // la retouche vaut pour la semaine et le week-end ; décaler un réveil (?j=semaine|weekend&h=07:45) ;
+      // revenir à l'ancien planning, ou au programme d'origine
       const q = new URLSearchParams(req.url.split('?')[1] || '');
       try {
         const d = await commandePlanning(route.slice('/chauffage/planning/'.length), q);

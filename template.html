@@ -321,16 +321,17 @@
   #vue-programme .pg-explic.erreur { color:#b96f45; }
   #vue-programme .pg-lien { display:inline-block; margin-top:12px; font-family:Georgia,serif; font-style:italic; font-size:16px; color:#8a7d66; border-bottom:1px solid #d6c9b2; padding-bottom:1px; }
   #vue-programme .pg-sep { display:inline-block; margin:0 14px; color:#c9b79a; }
-  #vue-programme .pg-ed { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; margin-top:8px; }
-  #vue-programme .pg-ed .txt { text-align:right; margin-right:30px; }
-  #vue-programme .pg-ed .q { font-family:Georgia,serif; font-style:italic; font-size:20px; color:#4a463c; }
-  #vue-programme .pg-ed .s { margin-top:5px; font-size:10.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#a2947c; }
-  #vue-programme .pg-ed .v { font-family:"Optima","Avenir Next",sans-serif; font-size:40px; font-weight:500; color:#33322b; width:118px; text-align:center; line-height:1; }
-  #vue-programme .pg-ed .v small { display:block; font-family:"Avenir Next","Helvetica Neue",sans-serif; font-size:10px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#a2947c; margin-bottom:6px; }
-  #vue-programme .pg-ed .pg-b { width:52px; height:52px; }
-  #vue-programme .pg-ed .pg-b.ic-moins:before, #vue-programme .pg-ed .pg-b.ic-plus:before { left:17px; top:23px; width:18px; height:4px; }
-  #vue-programme .pg-ed .pg-b.ic-plus:after { left:24px; top:16px; width:4px; height:18px; }
-  #vue-programme .pg-ed .ok { margin-left:30px; font-family:Georgia,serif; font-style:italic; font-size:17px; color:#8a7d66; padding:8px 18px; border:1.5px solid #d6c9b2; border-radius:18px; }
+  /* réglage d'une plage : titre, puis début / fin / température en −/+ et ok */
+  #vue-programme .pg-ed { margin-top:4px; }
+  #vue-programme .pg-ed-t { font-family:Georgia,serif; font-style:italic; font-size:19px; color:#4a463c; }
+  #vue-programme .pg-ed-t span { margin-left:12px; font-family:"Avenir Next","Helvetica Neue",sans-serif; font-style:normal; font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#a2947c; }
+  #vue-programme .pg-ctls { display:-webkit-flex; display:flex; -webkit-justify-content:center; justify-content:center; -webkit-align-items:flex-end; align-items:flex-end; margin-top:12px; }
+  #vue-programme .pg-ctl { margin:0 13px; text-align:center; }
+  #vue-programme .pg-ctl .lab { font-size:10px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#a2947c; margin-bottom:6px; white-space:nowrap; }
+  #vue-programme .pg-ctl .rg { display:-webkit-flex; display:flex; -webkit-align-items:center; align-items:center; -webkit-justify-content:center; justify-content:center; }
+  #vue-programme .pg-ctl .val { width:88px; text-align:center; font-family:"Optima","Avenir Next",sans-serif; font-size:22px; font-weight:500; color:#33322b; white-space:nowrap; }
+  #vue-programme .pg-ctl .val.modif { color:#b96f45; }
+  #vue-programme .pg-ed .ok { margin:0 0 2px 13px; font-family:Georgia,serif; font-style:italic; font-size:17px; color:#8a7d66; padding:7px 18px; border:1.5px solid #d6c9b2; border-radius:18px; }
   .nuit #vue-programme { background:#2e2d28; }
   .nuit #vue-programme .titre-ecran { color:#c98b60; }
   .nuit #vue-programme .pg-etat { color:#9b917d; }
@@ -340,8 +341,9 @@
   .nuit #vue-programme .pg-barre { background:#38362f; }
   .nuit #vue-programme .pg-s { border-left-color:#2e2d28; opacity:.72; }
   .nuit #vue-programme .pg-maint, .nuit #vue-programme .pg-maint:before { background:#e8e2d3; }
-  .nuit #vue-programme .pg-reveil .val, .nuit #vue-programme .pg-ed .v { color:#e8e2d3; }
-  .nuit #vue-programme .pg-ed .q { color:#d8d2c4; }
+  .nuit #vue-programme .pg-reveil .val, .nuit #vue-programme .pg-ctl .val { color:#e8e2d3; }
+  .nuit #vue-programme .pg-ctl .val.modif { color:#c98b60; }
+  .nuit #vue-programme .pg-ed-t { color:#d8d2c4; }
   .nuit #vue-programme .pg-act { background:#a05a34; }
   /* flamme dessinée en css : goutte pointe en haut, cœur ambré (chaudière en chauffe) */
   .flamme { display:inline-block; position:relative; width:11px; height:11px; margin-right:10px; background:#f4e9d2; border-radius:0 50% 50% 50%; -webkit-transform:rotate(45deg); transform:rotate(45deg); }
@@ -1356,7 +1358,7 @@
       c.innerHTML = '<div class="ct">chauffage</div><div class="cs">' + (chActif ? 'lecture en cours' : 'bientôt') + '</div>';
     }
   }
-  function chLibre() { return !chBusy && chPending === null && pgPending === null && pgRvPending === null; }
+  function chLibre() { return !chBusy && chPending === null && !pgPending && pgRvPending === null; }
   function chContenu(d) {
     if (!d.hasOwnProperty('chauffage')) { return; }
     chActif = d.chauffage !== null;
@@ -1469,22 +1471,56 @@
   function pgEncre(t) { return t >= 22 ? '#fff8ee' : '#4f4535'; }
   function pgHm(mn) { var h = Math.floor(mn / 60), m = mn % 60; return h + ' h' + (m ? ' ' + pad(m) : ''); }
   function pgSegs(g) { return pgJour === 'weekend' ? g.weekend : g.semaine; }
-  function pgTempSel(pl) {
-    var g = pl.groupes[pgSel.g], l = g.semaine.concat(g.weekend), k;
-    for (k = 0; k < l.length; k++) { if (l[k].i === pgSel.i) { return l[k].t; } }
-    return g.base;
+  // heure d'un jour en minutes (0 et 1440 : minuit ; au-delà de 1440 : le lendemain)
+  function pgHeure(mn) { mn = ((mn % 1440) + 1440) % 1440; return mn === 0 ? 'minuit' : pgHm(mn); }
+  // écart au réveil : « -1 h », « +1 h 30 », « -45 min »
+  function pgEcart(d) {
+    var a = Math.abs(d), h = Math.floor(a / 60), m = a % 60;
+    return (d < 0 ? '-' : '+') + (h ? h + ' h' + (m ? ' ' + pad(m) : '') : m + ' min');
   }
-  // plages horaires d'une plage dans la journée affichée, la nuit recollée (21 h à 7 h)
-  function pgQuand(g) {
-    var s = pgSegs(g), r = [], k, txt = [];
-    for (k = 0; k < s.length; k++) { if (s[k].i === pgSel.i) { r.push(s[k]); } }
-    if (!r.length) { return pgJour === 'weekend' ? 'pas le week-end' : 'pas en semaine'; }
-    if (r.length > 1 && r[0].de === 0 && r[r.length - 1].a === 1440) {
-      r[r.length - 1] = { deTxt: r[r.length - 1].deTxt, aTxt: r[0].aTxt };
-      r.shift();
+  // la plage touchée telle qu'elle est en ce moment (la base n'a qu'une température)
+  function pgActuel(pl) {
+    var g = pl.groupes[pgSel.g], p;
+    if (pgSel.i === -1) { return { t: g.base }; }
+    p = g.plagesJour && g.plagesJour[pgJour][pgSel.i];
+    return p ? { de: p.de, a: p.a, t: p.t, lieDe: p.lieDe, lieA: p.lieA } : null;
+  }
+  // une journée calculée ici, comme le serveur : deux jours de suite du même type, on garde le second
+  // (la soirée de la veille déborde après minuit) ; segments [{de, a, t, i}]
+  function pgCalcul(base, l) {
+    var t = [], src = [], segs = [], m, k, i, p, x, d;
+    for (m = 0; m < 2880; m++) { t[m] = base; src[m] = -1; }
+    for (k = 0; k < 2; k++) {
+      for (i = 0; i < l.length; i++) {
+        p = l[i];
+        if (p.a <= p.de) { continue; }
+        for (m = p.de; m < p.a; m++) { x = k * 1440 + m; if (x < 2880) { t[x] = p.t; src[x] = i; } }
+      }
     }
-    for (k = 0; k < r.length; k++) { txt.push(r[k].deTxt + ' à ' + r[k].aTxt); }
-    return txt.join(' et ');
+    for (m = 1440; m < 2880; m++) {
+      d = segs[segs.length - 1];
+      if (d && d.t === t[m] && d.i === src[m]) { d.a = m - 1439; }
+      else { segs.push({ de: m - 1440, a: m - 1439, t: t[m], i: src[m] }); }
+    }
+    return segs;
+  }
+  // segments à dessiner pour une ligne : ceux du serveur, ou l'aperçu de la retouche en cours
+  // (mêmes règles que le serveur : la plage voisine qui touchait la plage retouchée la suit)
+  function pgSegsAffiches(g, gi) {
+    if (!(pgPending && pgSel && pgSel.g === gi && g.plagesJour)) { return pgSegs(g); }
+    var src = g.plagesJour[pgJour], l = [], n = pgPending, base = g.base, c, k;
+    for (k = 0; k < src.length; k++) { l.push({ de: src[k].de, a: src[k].a, t: src[k].t }); }
+    if (pgSel.i === -1) { base = n.t; }
+    else if (l[pgSel.i]) {
+      c = src[pgSel.i];
+      for (k = 0; k < l.length; k++) {
+        if (k === pgSel.i) { continue; }
+        if (n.de !== c.de && src[k].a > src[k].de && (src[k].aX === c.deX || (src[k].a - c.de) % 1440 === 0)) { l[k].a += n.de - c.de; }
+        if (n.a !== c.a && (src[k].a > src[k].de || src[k].deX === c.aX) && (src[k].deX === c.aX || (src[k].de - c.a) % 1440 === 0)) { l[k].de += n.a - c.a; }
+      }
+      l[pgSel.i] = { de: n.de, a: n.a, t: n.t };
+    }
+    return pgCalcul(base, l);
   }
   function pgLigne(pl) {
     if (pl.etat === 'actif' && pl.differe) { return 'en place, mais retouché depuis dans l\'appli netatmo'; }
@@ -1517,14 +1553,13 @@
     chEl('pg-rv-lab').innerHTML = pgRvPending !== null ? (chBusy ? 'envoi' : 'réglage') : 'réveil<br>chauffe dès ' + pgHm(rv - 60);
     var h = '';
     for (i = 0; i < pl.groupes.length; i++) {
-      var g = pl.groupes[i], segs = pgSegs(g);
+      var g = pl.groupes[i], segs = pgSegsAffiches(g, i);
       h += '<div class="pg-l"><div class="pg-g"><div class="pg-nom">' + chEsc(g.nom) + '</div><div class="pg-qui' + (g.pieces.length ? '' : ' aucune') + '">' +
         (g.pieces.length ? chEsc(g.detail || g.pieces.join(' · ').toLowerCase()) : 'aucune pièce trouvée') + '</div></div><div class="pg-barre">';
       for (j = 0; j < segs.length; j++) {
-        var s = segs[j], sel = !!(pgSel && pgSel.g === i && pgSel.i === s.i);
-        var t = sel && pgPending !== null ? pgPending : s.t;
+        var s = segs[j], sel = !!(pgSel && pgSel.g === i && pgSel.i === s.i), t = s.t;
         var x = Math.round(s.de / 1440 * PG_W), w = Math.round(s.a / 1440 * PG_W) - x;
-        h += '<div class="pg-s' + (j === 0 ? ' prem' : '') + (sel ? ' sel' : '') + (sel && pgPending !== null ? ' attente' : '') +
+        h += '<div class="pg-s' + (j === 0 ? ' prem' : '') + (sel ? ' sel' : '') + (sel && pgPending ? ' attente' : '') +
           '" style="left:' + x + 'px;width:' + w + 'px;background:' + pgTeinte(t) + ';color:' + pgEncre(t) +
           '" onclick="return pgTouche(' + i + ',' + s.i + ')">' + (w >= 40 ? chFmt(t) : '') + '</div>';
       }
@@ -1541,23 +1576,38 @@
     chEl('pg-bas').innerHTML = pgSel ? pgEditeur(pl) : pgAction(pl);
   }
   function pgEditeur(pl) {
-    var g = pl.groupes[pgSel.g], t = pgPending !== null ? pgPending : pgTempSel(pl);
-    return '<div class="pg-ed"><div class="txt"><div class="q">' + chEsc(g.nom) + ' · ' + chEsc(pgQuand(g)) + '</div>' +
-      '<div class="s">' + (pl.etat === 'actif' || pl.etat === 'modifie' ? 'part tout de suite chez netatmo' : 'partira quand tu appliqueras') + ' · semaine et week-end</div></div>' +
-      '<a href="#" class="pg-b ic-moins" onclick="return pgPas(-1)" aria-label="moins chaud"></a>' +
-      '<div class="v"><small>' + (chBusy ? 'envoi' : (pgPending !== null ? 'réglage' : 'température')) + '</small>' + chFmt(t) + '</div>' +
-      '<a href="#" class="pg-b ic-plus" onclick="return pgPas(1)" aria-label="plus chaud"></a>' +
-      '<div class="ok" onclick="return pgFermer()">ok</div></div>';
+    var g = pl.groupes[pgSel.g], cur = pgActuel(pl), base = pgSel.i === -1, h;
+    if (!cur) { return ''; }
+    var n = pgPending || cur, rv = pgJour === 'weekend' ? pl.reveil.weekend : pl.reveil.semaine;
+    var horaires = !base && pgJour === 'semaine';
+    var portee = base ? 'toute la semaine' : (horaires ? 'en semaine, et le week-end suit avec son réveil'
+      : 'semaine et week-end · les horaires se règlent sur la vue en semaine');
+    h = '<div class="pg-ed"><div class="pg-ed-t">' + chEsc(g.nom) + (base ? ' · en dehors des plages' : '') +
+      '<span>' + portee + '</span></div><div class="pg-ctls">';
+    if (horaires) {
+      h += pgCtl('début' + (cur.lieDe ? ' · réveil ' + pgEcart(n.de - rv) : ''), pgHeure(n.de), 'de', n.de !== cur.de);
+      h += pgCtl('fin' + (cur.lieA ? ' · réveil ' + pgEcart(n.a - rv) : ''), pgHeure(n.a), 'a', n.a !== cur.a);
+    }
+    h += pgCtl(chBusy ? 'envoi' : 'température', chFmt(n.t), 't', n.t !== cur.t);
+    return h + '<div class="ok" onclick="return pgFermer()">ok</div></div></div>';
+  }
+  function pgCtl(lab, val, champ, modif) {
+    return '<div class="pg-ctl"><div class="lab">' + chEsc(lab) + '</div><div class="rg">' +
+      '<a href="#" class="pg-b ic-moins" onclick="return pgPas(\'' + champ + '\', -1)" aria-label="moins"></a>' +
+      '<div class="val' + (modif ? ' modif' : '') + '">' + chEsc(val) + '</div>' +
+      '<a href="#" class="pg-b ic-plus" onclick="return pgPas(\'' + champ + '\', 1)" aria-label="plus"></a></div></div>';
   }
   function pgAction(pl) {
     var e = pl.etat, h;
     if (pl.erreur) { return '<div class="pg-explic erreur">' + chEsc(pl.erreur) + '</div>'; }
     if (e === 'indisponible') { return '<div class="pg-explic">le programme s\'enverra quand le thermostat répondra</div>'; }
     if (e === 'actif') {
-      h = '<div class="pg-explic">touche une plage pour changer sa température' + (pl.appliqueLe ? '<br>envoyé ' + chEsc(pl.appliqueLe) : '') + '</div>';
-      if (pl.precedent) { h += '<div class="pg-lien" onclick="return pgAncien()">revenir à « ' + chEsc(String(pl.precedent).toLowerCase()) + ' »</div>'; }
-      if (pl.retouche) { h += (pl.precedent ? '<span class="pg-sep">·</span>' : '') + '<div class="pg-lien" onclick="return pgOrigine()">reprendre le programme d\'origine</div>'; }
-      return h;
+      h = '<div class="pg-explic">touche une plage pour régler ses horaires ou sa température · ' + pl.nbZones + ' combinaisons de températures sur ' +
+        (pl.maxZones || 12) + ' possibles' + (pl.appliqueLe ? '<br>envoyé ' + chEsc(pl.appliqueLe) : '') + '</div>';
+      var liens = [];
+      if (pl.precedent) { liens.push('<div class="pg-lien" onclick="return pgAncien()">revenir à « ' + chEsc(String(pl.precedent).toLowerCase()) + ' »</div>'); }
+      if (pl.retouche) { liens.push('<div class="pg-lien" onclick="return pgOrigine()">reprendre le programme d\'origine</div>'); }
+      return h + liens.join('<span class="pg-sep">·</span>');
     }
     var lib = e === 'inactif' ? 'remettre ce programme' : (e === 'modifie' ? 'envoyer les changements' : 'appliquer ce programme');
     var sous = pl.erreurEnvoi || (e === 'brouillon' ? 'crée le planning « ' + String(pl.nom).toLowerCase() + ' » dans netatmo et l\'active<br>ton planning actuel reste disponible'
@@ -1573,11 +1623,17 @@
     return false;
   }
   function pgFermer() { if (pgTimer) { clearTimeout(pgTimer); pgEnvoi(); } pgSel = null; pgRender(); return false; }
-  function pgPas(sens) {
+  // champ : 'de' (début), 'a' (fin) ou 't' (température) ; les appuis se cumulent et partent
+  // ensemble 1,5 s après le dernier
+  function pgPas(champ, sens) {
     if (!pgSel || chBusy || !chData || !chData.planning) { return false; }
-    var pl = chData.planning, b = pl.bornes || { min: 12, max: 28, pas: 0.5 };
-    var depart = pgPending !== null ? pgPending : pgTempSel(pl);
-    pgPending = Math.min(b.max, Math.max(b.min, Math.round((depart + sens * b.pas) * 2) / 2));
+    var pl = chData.planning, cur = pgActuel(pl), b = pl.bornes || { min: 12, max: 28, pas: 0.5 };
+    if (!cur) { return false; }
+    var n = pgPending || { de: cur.de, a: cur.a, t: cur.t };
+    if (champ === 't') { n.t = Math.min(b.max, Math.max(b.min, Math.round((n.t + sens * b.pas) * 2) / 2)); }
+    else if (champ === 'de' && pgSel.i !== -1 && pgJour === 'semaine') { n.de = Math.max(0, Math.min(Math.min(n.a - 15, 1425), n.de + sens * 15)); }
+    else if (champ === 'a' && pgSel.i !== -1 && pgJour === 'semaine') { n.a = Math.max(n.de + 15, Math.min(n.de + 1425, n.a + sens * 15)); }
+    pgPending = n;
     pgRender();
     if (pgTimer) { clearTimeout(pgTimer); }
     pgTimer = setTimeout(pgEnvoi, 1500);
@@ -1585,10 +1641,11 @@
   }
   function pgEnvoi() {
     pgTimer = null;
-    if (pgPending === null || !pgSel || !chData || !chData.planning) { pgPending = null; return; }
-    var pl = chData.planning, g = pl.groupes[pgSel.g];
-    if (pgPending === pgTempSel(pl)) { pgPending = null; pgRender(); return; }
-    chCommande('planning/temp?g=' + encodeURIComponent(g.cle) + '&i=' + pgSel.i + '&t=' + pgPending);
+    if (!pgPending || !pgSel || !chData || !chData.planning) { pgPending = null; return; }
+    var pl = chData.planning, cur = pgActuel(pl), n = pgPending, g = pl.groupes[pgSel.g];
+    if (!cur || (n.t === cur.t && n.de === cur.de && n.a === cur.a)) { pgPending = null; pgRender(); return; } // rien n'a changé
+    chCommande('planning/plage?g=' + encodeURIComponent(g.cle) + '&j=' + pgJour + '&i=' + pgSel.i + '&t=' + n.t +
+      (pgSel.i !== -1 && pgJour === 'semaine' ? '&de=' + n.de + '&a=' + n.a : ''));
   }
   function pgReveil(sens) {
     if (chBusy || !chData || !chData.planning) { return false; }
@@ -1610,6 +1667,8 @@
   }
   function pgChoixJour(j) {
     if (pgRvTimer) { clearTimeout(pgRvTimer); pgRvEnvoi(); }
+    if (pgTimer) { clearTimeout(pgTimer); pgEnvoi(); }
+    if (j !== pgJour) { pgSel = null; }
     pgJour = j;
     pgRender();
     return false;

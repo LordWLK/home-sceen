@@ -125,7 +125,7 @@ Le serveur interroge Netatmo toutes les 5 minutes et accepte depuis l'écran : c
 
 Un planning pièce par pièce est préparamétré dans `programme.js` (réveil 8 h en semaine, 9 h 30 le week-end, chauffe une heure avant ; chambre, bureaux, salle de bain, pièce de vie). Les pièces Netatmo sont reconnues par leur nom. Rien ne part chez Netatmo avant d'appuyer sur « appliquer ce programme » sur l'écran programme : le serveur crée alors le planning « Programme maison » et l'active. L'ancien planning n'est pas touché, un lien permet d'y revenir.
 
-Ensuite, toucher une plage d'une barre permet de changer sa température (−/+), et les boutons −/+ du réveil décalent tous les débuts de matinée d'un quart d'heure. Une retouche part tout de suite chez Netatmo. Elle est gardée dans `programme-maison.json` (gitignoré) ; supprimer ce fichier ou toucher « reprendre le programme d'origine » revient au programme de `programme.js`.
+Ensuite, toucher une plage d'une barre permet de régler son début, sa fin (au quart d'heure, sur la vue « en semaine » : le week-end suit avec son réveil) et sa température (−/+). Les boutons −/+ du réveil décalent tous les débuts de matinée d'un quart d'heure. Netatmo accepte 12 combinaisons de températures par planning : si une retouche en demande plus, l'écran le dit et propose des heures proches qui passent. Une retouche part tout de suite chez Netatmo. Elle est gardée dans `programme-maison.json` (gitignoré) ; supprimer ce fichier ou toucher « reprendre le programme d'origine » revient au programme de `programme.js`.
 
 Pour voir à blanc, avant d'appliquer, dans quelle ligne tombe chaque pièce : `node debug-netatmo.js` (fin de la sortie). Pour que les vannes allument la chaudière quand le thermostat est déjà à température, activer la priorité au confort thermique dans l'appli Netatmo.
 
@@ -168,4 +168,4 @@ Adapter `WorkingDirectory` et le chemin de node (`which node`) si besoin. Vérif
 - `GET {basePath}/musique/pochette` : pochette proxifiée (l'iPad la lit en HTTP chez nous)
 - `GET {basePath}/chauffage/consigne?t=20.5&piece=<id>` : consigne manuelle d'une pièce, au demi-degré, bornée
 - `GET {basePath}/chauffage/programme[?piece=<id>]`, `/absent`, `/horsgel` : modes du chauffage
-- `GET {basePath}/chauffage/planning/appliquer`, `/temp?g=&i=&t=`, `/reveil?j=&h=`, `/ancien`, `/origine` : programme maison
+- `GET {basePath}/chauffage/planning/appliquer`, `/plage?g=&j=&i=&de=&a=&t=`, `/reveil?j=&h=`, `/ancien`, `/origine` : programme maison
