@@ -48,6 +48,7 @@
 
   "menage": {
     "depart": "2026-07-20",
+    "uneSemaineSurDeux": { "taches": ["WC", "SDB", "salle de bain"], "depuis": "2026-11-30" },
     "semaines": [
       { "jours": [["Antoine","poussières salon"],["Inès","cuisine placards hauts + entrée"],["Antoine","poussières séjour (1/2 + superficiel)"],["Inès","1 escalier + sol bas"],["Antoine","WC du bas"]], "we": "SDB complète" },
       { "jours": [["Inès","bureau Inès"],["Antoine","bureau Antoine"],["Inès","chambre poussières"],["Antoine","escalier 2 + sols du 1er"],["Inès","WC du bas"]], "we": "SDB complète + draps" },

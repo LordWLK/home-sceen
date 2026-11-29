@@ -9,7 +9,8 @@ const fs = require('fs');
 const path = require('path');
 const ical = require('node-ical');
 const crypto = require('crypto');
-const netatmo = require('./netatmo'); // client minimal de l'api netatmo (thermostat), sans dépendance
+const netatmo = require('./netatmo');
+const roulement = require('./menage'); // cycle du ménage et alternance une semaine sur deux, calcul pur // client minimal de l'api netatmo (thermostat), sans dépendance
 const programme = require('./programme'); // programme maison : planning pièce par pièce, compilé pour netatmo
 
 // chemin du config : ECRAN_CONFIG (harnais de test) sinon config.json à côté du serveur
@@ -1358,36 +1359,25 @@ function joursDepuis(dateStr) {
   const dep = Date.UTC(+m[0], +m[1] - 1, +m[2]);
   return Math.round((auj - dep) / 86400000);
 }
-function cycleMenage() {
-  // déplie les semaines en un tableau jour par jour (lun→dim), week-end à deux
-  const cy = [];
-  (CFG.menage.semaines || []).forEach(s => {
-    (s.jours || []).forEach(j => cy.push({ qui: j[0], tache: j[1] }));
-    cy.push({ qui: 'tous', tache: s.we });
-    cy.push({ qui: 'tous', tache: s.we });
-  });
-  return cy; // 42 entrées pour 6 semaines
-}
-function entreeMenage(cy, offsetJours) {
-  const n = cy.length;
-  const idx = ((joursDepuis(CFG.menage.depart) + offsetJours) % n + n) % n;
-  return cy[idx];
+// entrée du jour situé offsetJours après aujourd'hui (cycle et alternance : menage.js)
+function entreeMenage(offsetJours) {
+  return roulement.entree(CFG.menage, joursDepuis(CFG.menage.depart) + offsetJours);
 }
 function dotsMenage(qui) {
   if (qui === 'tous') return { cls: 'we', nom: 'ensemble' };
+  if (qui === 'repos') return { cls: 'libre', nom: 'repos' }; // semaine sans wc ni salle de bain
   return { cls: qui === 'Inès' ? 'i' : 'a', nom: qui };
 }
 function majMenage() {
   if (!CFG.menage || !Array.isArray(CFG.menage.semaines) || !CFG.menage.semaines.length) return;
-  const cy = cycleMenage();
-  if (!cy.length) return;
+  if (!roulement.cycle(CFG.menage).length) return;
 
   // ligne compacte de l'écran principal (aujourd'hui)
-  const e = entreeMenage(cy, 0);
+  const e = entreeMenage(0);
   const d = dotsMenage(e.qui);
   const pts = e.qui === 'tous'
     ? '<span class="dot a"></span><span class="dot i"></span>'
-    : '<span class="dot ' + d.cls + '"></span>';
+    : e.qui === 'repos' ? '' : '<span class="dot ' + d.cls + '"></span>';
   donnees.menage.compact = '<span class="lab">ménage</span>' + pts +
     '<span class="nom">' + esc(d.nom) + '</span><span class="tache">' + esc(e.tache) + '</span>';
 
@@ -1400,7 +1390,7 @@ function majMenage() {
   for (let w = -1; w <= 1; w++) {
     html += '<div class="sem"><div class="sh">' + titres[w + 1] + '</div>';
     for (let jour = 0; jour < 7; jour++) {
-      const ent = entreeMenage(cy, w * 7 + (jour - dow));
+      const ent = entreeMenage(w * 7 + (jour - dow));
       const dd = dotsMenage(ent.qui);
       let cls = 'row ' + dd.cls;
       if (w === 0 && jour === dow) cls += ' today';
