@@ -129,6 +129,16 @@ Ensuite, toucher une plage d'une barre permet de régler son début, sa fin (au 
 
 Pour voir à blanc, avant d'appliquer, dans quelle ligne tombe chaque pièce : `node debug-netatmo.js` (fin de la sortie). Pour que les vannes allument la chaudière quand le thermostat est déjà à température, activer la priorité au confort thermique dans l'appli Netatmo.
 
+## 5 ter · appli téléphone
+
+Une version légère de l'écran pour smartphone, avec cinq onglets : maison, chauffage, ménage, sport et ciné. Sur l'iPhone, dans Safari :
+
+1. Ouvrir `http://<ip-du-vps>:8017/<chemin-secret>/m/`.
+2. Partager, puis « Sur l'écran d'accueil ».
+3. L'appli s'ouvre ensuite en plein écran depuis son icône, à la maison comme en 4G.
+
+Comme pour l'iPad, le chemin secret est la seule protection : quiconque le connaît peut régler le chauffage. Passer toute la maison en absent ou en hors-gel demande un second appui.
+
 ## 6 · chemin secret et lancement
 
 Personnaliser `basePath` dans `config.json` (garder un truc improbable). Puis :

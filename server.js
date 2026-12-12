@@ -17,6 +17,8 @@ const programme = require('./programme'); // programme maison : planning pièce 
 const CONFIG_PATH = process.env.ECRAN_CONFIG || path.join(__dirname, 'config.json');
 const CFG = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 const TEMPLATE = fs.readFileSync(path.join(__dirname, 'template.html'), 'utf8');
+const MOBILE = fs.readFileSync(path.join(__dirname, 'mobile.html'), 'utf8'); // appli téléphone, servie sous {basePath}/m/
+const icone = require('./icone'); // icône d'écran d'accueil de l'appli téléphone (png généré en mémoire)
 const TZ = 'Europe/Paris';
 
 /* ---------- état en mémoire ---------- */
@@ -231,6 +233,7 @@ async function majMeteo() {
   const coucher = enMinutes(j.daily.sunset && j.daily.sunset[0]);
   donnees.meteo.soleil = (lever != null && coucher != null) ? { lever: lever, coucher: coucher } : null;
 
+  donnees.meteo.conseil = conseil;
   donnees.meteo.dehors = { temp: t + '°', libelle: libelleMeteo(j.current.weather_code), minmax: 'mini ' + tmin + '° · maxi ' + tmax + '°' };
   donnees.meteo.demain = { temp: tmax2 + '°', libelle: libelleMeteo(code2) };
   donnees.meteo.html = esc(libelleMeteo(j.current.weather_code)) + ' · <b>' + t + '°</b>' +
@@ -1520,6 +1523,57 @@ function page() {
 }
 
 /* ============================================================
+   appli téléphone · {basePath}/m/ : page légère (mobile.html), ses données dans
+   /m/donnees, son icône et son manifeste. les données ne touchent pas dernierPoll :
+   un téléphone ouvert ne doit pas masquer un ipad muet au watchdog
+   ============================================================ */
+const MANIFESTE = {
+  name: 'la maison', short_name: 'la maison', lang: 'fr', start_url: './', scope: './', display: 'standalone',
+  background_color: '#f6f1e8', theme_color: '#f6f1e8',
+  icons: [{ src: 'icone.png', sizes: '180x180', type: 'image/png' }, { src: 'icone-512.png', sizes: '512x512', type: 'image/png' }],
+};
+const iconesMobile = {}; // côté → png, dessiné au premier appel
+function iconeMobile(cote) { return iconesMobile[cote] || (iconesMobile[cote] = icone.arches(cote)); }
+function menageMobile() {
+  if (!CFG.menage || !Array.isArray(CFG.menage.semaines) || !CFG.menage.semaines.length) return null;
+  const jour = k => {
+    const e = entreeMenage(k);
+    if (!e) return { nom: '', tache: '', cls: '' };
+    const d = dotsMenage(e.qui);
+    return { nom: d.nom, tache: e.tache, cls: d.cls };
+  };
+  return { auj: jour(0), demain: jour(1), planning: donnees.menage.planning };
+}
+// le chauffage sans le programme maison (lourd, réservé à l'ipad) ; les commandes renvoient
+// l'objet complet, qui garde les mêmes champs
+function chauffageMobile() {
+  if (!chauffageActif()) return null;
+  const c = donnees.chauffage;
+  if (!c || !c.pieces) return { attente: true };
+  return {
+    mesureTxt: c.mesureTxt, horsGel: c.horsGel, absent: c.absent, maison: c.maison,
+    pieces: c.pieces.map(p => ({
+      id: p.id, nom: p.nom, mesureTxt: p.mesureTxt, consigne: p.consigne, consigneTxt: p.consigneTxt,
+      mode: p.mode, ligne: p.ligne, statut: p.statut, chauffe: p.chauffe, bornes: p.bornes,
+    })),
+  };
+}
+function donneesMobile() {
+  const m = donnees.meteo, dh = m.dehors || {};
+  return {
+    meteo: { temp: dh.temp, libelle: dh.libelle, minmax: dh.minmax, conseil: m.conseil || '' },
+    soleil: m.soleil,
+    moment: momentDuJour(),
+    chauffage: chauffageMobile(),
+    menage: menageMobile(),
+    agenda: { auj: donnees.agenda.auj, venir: donnees.agenda.venir },
+    sport: { detail: donnees.sport.detail },
+    cinema: { selection: donnees.cinema.html, jours: donnees.cinema.detailJours, labels: donnees.cinema.joursLabel },
+    figees: sourcesFigees(),
+  };
+}
+
+/* ============================================================
    serveur http · tout vit sous le chemin secret CFG.basePath
    ============================================================ */
 function json(res, obj) {
@@ -1577,6 +1631,26 @@ const serveur = http.createServer(async (req, res) => {
         chauffage: chauffageActif() ? (donnees.chauffage || { attente: true, planning: apercuPlanning(chTopo) }) : null,
       figees: sourcesFigees(),
       });
+
+    } else if (route === '/m') {
+      // barre oblique finale, pour les adresses relatives de l'appli
+      res.writeHead(301, { Location: CFG.basePath + '/m/' });
+      res.end();
+
+    } else if (route === '/m/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(MOBILE);
+
+    } else if (route === '/m/donnees') {
+      json(res, donneesMobile()); // pas de dernierPoll ici, voir plus haut
+
+    } else if (route === '/m/icone.png' || route === '/m/icone-512.png') {
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800' });
+      res.end(iconeMobile(route === '/m/icone.png' ? 180 : 512));
+
+    } else if (route === '/m/manifest.json') {
+      res.writeHead(200, { 'Content-Type': 'application/manifest+json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(MANIFESTE));
 
     } else if (/^\/chauffage\/(consigne|programme|absent|horsgel)$/.test(route)) {
       // commandes du chauffage ; consigne : ?t=20.5 (degrés, pas de 0,5, bornée) ;

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- écran maison · appli légère pour smartphone, servie sous {basePath}/m/
+     données : m/donnees (n'alimente pas le watchdog de l'ipad) ; commandes : ../chauffage/*
+     javascript moderne autorisé ici : cette page ne part jamais sur l'ipad 3 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="la maison">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f1e8" id="couleur-theme">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<link rel="manifest" href="manifest.json">
+<title>la maison</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { background:#f6f1e8; color:#35342d; font-family:"Avenir Next","Helvetica Neue",sans-serif; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; }
+  body { transition:background-color 1s, color 1s; }
+  button { font:inherit; color:inherit; background:none; border:0; -webkit-appearance:none; appearance:none; cursor:pointer; }
+  .ecran { display:none; padding:calc(env(safe-area-inset-top) + 34px) 20px calc(env(safe-area-inset-bottom) + 100px); min-height:100vh; }
+  .ecran.on { display:block; }
+  .lab { font-size:11px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:#a2947c; }
+  .titre { font-family:Georgia,serif; font-style:italic; font-weight:normal; font-size:34px; color:#4a463c; }
+  .opt { font-family:Optima,"Avenir Next",sans-serif; font-weight:500; }
+  .vide { font-family:Georgia,serif; font-style:italic; font-size:16px; color:#a2947c; margin-top:24px; }
+  .flamme { display:inline-block; position:relative; width:10px; height:10px; margin-right:9px; background:#f4e9d2; border-radius:0 50% 50% 50%; transform:rotate(45deg); }
+  .flamme:after { content:''; position:absolute; right:1px; bottom:1px; width:4px; height:4px; background:#e0975e; border-radius:0 50% 50% 50%; }
+
+  /* ---------- maison ---------- */
+  .date { font-family:Georgia,serif; font-style:italic; font-size:26px; color:#4a463c; margin-top:6px; }
+  .voeu { font-family:Georgia,serif; font-style:italic; font-size:15px; color:#b96f45; margin-top:2px; min-height:18px; }
+  .meteo { display:flex; align-items:flex-end; justify-content:space-between; margin-top:18px; }
+  .meteo .t { font-size:56px; line-height:1; }
+  .meteo .d { text-align:right; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#7c7361; line-height:1.7; }
+  .conseil { font-family:Georgia,serif; font-style:italic; font-size:14.5px; color:#8a7d66; margin-top:10px; }
+  .grande { display:block; width:100%; margin-top:24px; background:#b96f45; color:#f6f1e8; border-radius:175px 175px 22px 22px / 110px 110px 22px 22px; padding:46px 24px 24px; text-align:center; }
+  .grande h3, .duo h3, .carte h3 { font-family:Georgia,serif; font-style:italic; font-weight:normal; font-size:21px; }
+  .grande .v { font-size:64px; line-height:1; margin-top:6px; }
+  .grande .s { font-size:11px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; margin-top:12px; color:#f4e9d2; }
+  .grande .p { font-family:Georgia,serif; font-style:italic; font-size:14px; opacity:.85; margin-top:6px; }
+  .duo { display:flex; justify-content:space-between; margin-top:16px; }
+  .duo > div { width:48.5%; border-radius:85px 85px 18px 18px; padding:44px 14px 18px; text-align:center; min-height:240px; }
+  .duo .ol { background:#75815f; color:#f4f0e4; }
+  .duo .sa { background:#e5d5bd; color:#4a463c; }
+  .duo .it, .carte .it { margin-top:12px; font-size:15px; font-weight:600; line-height:1.25; }
+  .duo .it small, .carte .it small { display:block; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; opacity:.8; margin-top:4px; }
+  .duo .it.demain { opacity:.7; }
+  .duo .it small { letter-spacing:.12em; }
+
+  /* ---------- chauffage ---------- */
+  .etat { font-family:Georgia,serif; font-style:italic; font-size:15px; color:#a2947c; margin-top:6px; min-height:19px; }
+  .etat.erreur { color:#b96f45; }
+  .pills { margin-top:18px; display:flex; flex-wrap:wrap; }
+  .pills button { font-family:Georgia,serif; font-style:italic; font-size:16px; color:#a98a72; padding:7px 16px; border-radius:18px; margin:0 6px 6px 0; }
+  .pills button.on { background:#b96f45; color:#fff; }
+  .pills button.arme { box-shadow:0 0 0 1.5px #b96f45 inset; color:#b96f45; }
+  .piece { background:#efe8d8; border-radius:36px 18px 18px 36px; margin-top:10px; transition:background-color .4s; }
+  .piece.chaud { background:#b96f45; color:#f6f1e8; }
+  .piece .tete { display:block; width:100%; text-align:left; padding:14px 20px 14px 26px; }
+  .piece .l1, .piece .l2 { display:flex; align-items:baseline; justify-content:space-between; }
+  .piece .n { font-family:Georgia,serif; font-style:italic; font-size:19px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:10px; }
+  .piece .m { font-size:30px; line-height:1.05; flex:0 0 auto; }
+  .piece .l2 { margin-top:3px; font-size:10px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:#8a7d66; }
+  .piece .l2 > div:last-child { flex:0 0 auto; padding-left:10px; }
+  .piece.chaud .l2 { color:#f4e9d2; }
+  .piece .main { color:#b96f45; } .piece.chaud .main { color:#fff; }
+  .piece .reg { display:none; align-items:center; justify-content:center; margin:0 20px 0 26px; padding:14px 0; border-top:1px solid rgba(53,52,45,.12); }
+  .piece.chaud .reg { border-top-color:rgba(246,241,232,.3); }
+  .piece.ouvert .reg { display:flex; }
+  .piece .reg.off { opacity:.35; }
+  .reg button { width:48px; height:48px; border-radius:50%; border:1px solid rgba(53,52,45,.28); position:relative; flex:0 0 auto; }
+  .piece.chaud .reg button { border-color:rgba(246,241,232,.6); }
+  .reg button:active { background:rgba(0,0,0,.08); }
+  .reg button:before, .reg button.plus:after { content:''; position:absolute; background:currentColor; border-radius:2px; }
+  .reg button:before { left:15.5px; top:22px; width:16px; height:3px; }
+  .reg button.plus:after { left:22px; top:15.5px; width:3px; height:16px; }
+  .reg .c { width:120px; text-align:center; font-size:30px; }
+  .reg .c small { display:block; font-family:"Avenir Next","Helvetica Neue",sans-serif; font-size:9.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; opacity:.8; margin-bottom:4px; }
+  .piece .retour { display:none; width:100%; text-align:center; font-family:Georgia,serif; font-style:italic; font-size:14px; padding:0 0 14px; text-decoration:underline; text-underline-offset:3px; }
+  .piece.ouvert .retour { display:block; }
+  .note { font-size:12px; color:#a2947c; margin-top:16px; line-height:1.5; }
+
+  /* ---------- ménage ---------- */
+  .legende { margin-top:10px; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a7d66; }
+  .legende i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
+  .legende b { margin-right:16px; }
+  #me-plan .sh { font-size:11px; font-weight:700; letter-spacing:.26em; text-transform:uppercase; color:#a2947c; margin:22px 0 8px; }
+  #me-plan .row { display:flex; align-items:center; background:#f1ece0; border-radius:12px; padding:10px 14px; margin-bottom:7px; border-left:4px solid #75815f; }
+  #me-plan .row.i { border-left-color:#b96f45; }
+  #me-plan .row.we { border-left-color:#c9a24a; }
+  #me-plan .row.libre { border-left-color:#ddd3c2; opacity:.6; }
+  #me-plan .row.today { background:#e7ded0; box-shadow:0 0 0 2px #c9b79a inset; }
+  #me-plan .jr { width:42px; flex:0 0 auto; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#8a7d66; }
+  #me-plan .nm { font-size:14px; font-weight:700; }
+  #me-plan .tk { font-size:12px; font-weight:600; color:#8a7d66; margin-top:1px; }
+
+  /* ---------- sport ---------- */
+  #sp-liste .sect { font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; color:#b08a3a; margin:24px 0 8px; }
+  #sp-liste .match { display:grid; grid-template-columns:72px 1fr; align-items:center; background:#f0ead9; border-radius:14px; padding:12px 16px 12px 10px; margin-top:8px; }
+  #sp-liste .cal { grid-row:span 2; text-align:center; }
+  #sp-liste .cal .j { font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#a08a5a; }
+  #sp-liste .cal .h { font-size:14px; font-weight:700; color:#5a4a2a; margin-top:1px; }
+  #sp-liste .aff { font-size:16.5px; font-weight:600; color:#3f3d34; line-height:1.25; }
+  #sp-liste .comp { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#a08a5a; margin-top:3px; }
+  #sp-liste .pastille { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; vertical-align:1px; }
+  #sp-liste .pastille.foot { background:#5b7db8; } #sp-liste .pastille.nba { background:#c9622b; } #sp-liste .pastille.ufc { background:#8a3a3a; }
+
+  /* ---------- ciné ---------- */
+  .carte { margin-top:20px; background:#b96f45; color:#f6f1e8; border-radius:175px 175px 22px 22px / 90px 90px 22px 22px; padding:40px 22px 22px; text-align:center; }
+  .carte .it small { letter-spacing:.12em; }
+  .jours { margin-top:22px; display:flex; flex-wrap:wrap; }
+  .jours button { font-family:Georgia,serif; font-style:italic; font-size:16px; color:#a98a72; padding:6px 15px; border-radius:16px; margin:0 6px 6px 0; }
+  .jours button.on { background:#b96f45; color:#fff; }
+  #ci-liste .cine { background:#f3e7de; border-radius:16px; padding:14px 16px; margin-top:12px; }
+  #ci-liste .ch { font-family:Georgia,serif; font-style:italic; font-size:19px; color:#8a4a28; padding-bottom:8px; border-bottom:1px solid #e6cdbb; }
+  #ci-liste .film { margin-top:11px; }
+  #ci-liste .film .n { font-size:15px; font-weight:700; color:#3f3d34; line-height:1.2; }
+  #ci-liste .film .no { font-size:10px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b96f45; margin-top:3px; }
+  #ci-liste .film .rep { display:inline-block; font-size:9px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:#b96f45; border-radius:5px; padding:1px 6px; margin-top:4px; }
+  #ci-liste .film .se { font-size:13px; color:#5a5749; margin-top:3px; line-height:1.35; }
+
+  /* ---------- barre d'onglets ---------- */
+  .onglets { position:fixed; left:0; right:0; bottom:0; display:flex; background:#f6f1e8; border-top:1px solid #e6dccb; padding:9px 0 calc(env(safe-area-inset-bottom) + 8px); transition:background-color 1s; }
+  .onglets button { flex:1; text-align:center; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b3a78e; padding:2px 0; }
+  .onglets button.on { color:#35342d; }
+  .onglets i { display:block; margin:0 auto 6px; height:20px; position:relative; }
+  .ic-maison { width:18px; border:2.5px solid currentColor; border-bottom:0; border-radius:9px 9px 0 0; }
+  .onglets .on .ic-maison { border-color:#75815f; }
+  .ic-chauf { width:20px; }
+  .ic-chauf:before { content:''; position:absolute; left:3px; top:4px; width:13px; height:13px; background:currentColor; border-radius:0 50% 50% 50%; transform:rotate(45deg); }
+  .onglets .on .ic-chauf:before { background:#b96f45; }
+  .ic-menage { width:22px; }
+  .ic-menage:before, .ic-menage:after { content:''; position:absolute; top:6px; width:9px; height:9px; border-radius:50%; background:currentColor; }
+  .ic-menage:before { left:1px; } .ic-menage:after { right:1px; }
+  .onglets .on .ic-menage:before { background:#75815f; } .onglets .on .ic-menage:after { background:#b96f45; }
+  .ic-sport { width:20px; }
+  .ic-sport:before { content:''; position:absolute; left:1px; top:1px; width:18px; height:18px; border:2.5px solid currentColor; border-radius:50%; box-sizing:border-box; }
+  .ic-sport:after { content:''; position:absolute; left:1px; top:9px; width:18px; height:2.5px; background:currentColor; }
+  .onglets .on .ic-sport:before { border-color:#c9a24a; } .onglets .on .ic-sport:after { background:#c9a24a; }
+  .ic-cine { width:22px; }
+  .ic-cine:before { content:''; position:absolute; left:0; top:3px; width:22px; height:15px; border:2.5px solid currentColor; border-radius:4px; box-sizing:border-box; }
+  .ic-cine:after { content:''; position:absolute; left:9px; top:7px; border-left:6px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; }
+  .onglets .on .ic-cine:before { border-color:#b96f45; } .onglets .on .ic-cine:after { border-left-color:#b96f45; }
+
+  /* ---------- le soir : la palette sombre de l'écran ---------- */
+  body.nuit, body.nuit .onglets { background:#2e2d28; color:#d8d2c4; }
+  .nuit .onglets { border-top-color:#45413a; }
+  .nuit .onglets button.on { color:#e8e2d3; }
+  .nuit .titre, .nuit .date { color:#d8d2c4; }
+  .nuit .lab, .nuit .etat, .nuit .vide { color:#9b917d; }
+  .nuit .meteo .d { color:#9b917d; } .nuit .conseil { color:#a89e88; }
+  .nuit .voeu, .nuit .etat.erreur { color:#c98b60; }
+  .nuit .grande, .nuit .carte { background:#96593a; color:#e8ddd1; }
+  .nuit .duo .ol { background:#525c43; color:#ddd8c9; }
+  .nuit .duo .sa { background:#a8977a; color:#2e2d28; }
+  .nuit .pills button, .nuit .jours button { color:#9c8874; }
+  .nuit .pills button.on, .nuit .jours button.on { background:#a05a34; color:#fff; }
+  .nuit .pills button.arme { color:#c98b60; box-shadow:0 0 0 1.5px #c98b60 inset; }
+  .nuit .piece { background:#38362f; } .nuit .piece.chaud { background:#96593a; color:#e8ddd1; }
+  .nuit .piece .l2 { color:#9b917d; } .nuit .piece.chaud .l2 { color:#f0dcc8; }
+  .nuit .piece .main { color:#c98b60; } .nuit .piece.chaud .main { color:#fff; }
+  .nuit .piece .reg { border-top-color:rgba(216,210,196,.14); }
+  .nuit .reg button { border-color:rgba(216,210,196,.3); }
+  .nuit #me-plan .row { background:#38362f; } .nuit #me-plan .row.today { background:#454136; }
+  .nuit #me-plan .nm { color:#e2ddce; } .nuit #me-plan .tk, .nuit #me-plan .jr { color:#9b917d; }
+  .nuit #sp-liste .match { background:#38362f; } .nuit #sp-liste .aff { color:#e2ddce; }
+  .nuit #sp-liste .cal .h { color:#d9c9a5; }
+  .nuit #ci-liste .cine { background:#38322c; } .nuit #ci-liste .ch { color:#c98b60; border-bottom-color:#4a4038; }
+  .nuit #ci-liste .film .n { color:#e2ddce; } .nuit #ci-liste .film .se { color:#b3ad9c; }
+</style>
+</head>
+<body>
+
+<!-- ======== maison ======== -->
+<section class="ecran on" id="maison">
+  <div class="lab" id="ma-lab">la maison · lille</div>
+  <div class="date" id="ma-date">&nbsp;</div>
+  <div class="voeu" id="ma-voeu"></div>
+  <div class="meteo">
+    <div class="t opt" id="ma-temp">—</div>
+    <div class="d" id="ma-ciel"></div>
+  </div>
+  <div class="conseil" id="ma-conseil"></div>
+  <button class="grande" id="ma-dedans" data-onglet="chauffage" style="display:none">
+    <h3>dedans</h3>
+    <div class="v opt" id="ma-dedans-v">—</div>
+    <div class="s" id="ma-dedans-s"></div>
+    <div class="p" id="ma-dedans-p"></div>
+  </button>
+  <div class="duo">
+    <div class="ol" data-onglet="menage"><h3>ménage</h3><div id="ma-menage"></div></div>
+    <div class="sa"><h3>à venir</h3><div id="ma-agenda"></div></div>
+  </div>
+</section>
+
+<!-- ======== chauffage ======== -->
+<section class="ecran" id="chauffage">
+  <h1 class="titre">chauffage</h1>
+  <div class="etat" id="ch-etat"></div>
+  <div class="pills" id="ch-modes">
+    <button id="ch-m-programme" data-mode="programme">programme</button>
+    <button id="ch-m-absent" data-mode="absent">absent</button>
+    <button id="ch-m-horsgel" data-mode="horsgel">hors-gel</button>
+  </div>
+  <div id="ch-pieces"></div>
+  <div class="note" id="ch-note"></div>
+</section>
+
+<!-- ======== ménage ======== -->
+<section class="ecran" id="menage">
+  <h1 class="titre">ménage</h1>
+  <div class="legende"><b><i style="background:#75815f"></i>Antoine</b><b><i style="background:#b96f45"></i>Inès</b></div>
+  <div id="me-plan"></div>
+</section>
+
+<!-- ======== sport ======== -->
+<section class="ecran" id="sport">
+  <h1 class="titre">sport</h1>
+  <div id="sp-liste"></div>
+</section>
+
+<!-- ======== ciné ======== -->
+<section class="ecran" id="cine">
+  <h1 class="titre">ciné</h1>
+  <div class="carte" id="ci-carte"><h3>la sélection</h3><div id="ci-selection"></div></div>
+  <div class="jours" id="ci-jours"></div>
+  <div id="ci-liste"></div>
+</section>
+
+<nav class="onglets" id="onglets">
+  <button data-onglet="maison"><i class="ic-maison"></i>maison</button>
+  <button data-onglet="chauffage"><i class="ic-chauf"></i>chauffage</button>
+  <button data-onglet="menage"><i class="ic-menage"></i>ménage</button>
+  <button data-onglet="sport"><i class="ic-sport"></i>sport</button>
+  <button data-onglet="cine"><i class="ic-cine"></i>ciné</button>
+</nav>
+
+<script>
+'use strict';
+const ONGLETS = ['maison', 'chauffage', 'menage', 'sport', 'cine'];
+const LIBELLES = { programme: 'programme', absent: 'absent', horsgel: 'hors-gel' };
+let D = null;                // dernières données reçues (gardées pour un affichage immédiat au lancement)
+let horsLigne = false;
+let ouverte = null;          // pièce dépliée dans l'onglet chauffage
+const reglages = {};         // id de pièce → { cible, minuteur, envoi } pendant un réglage −/+
+let occupe = false;          // une commande est en route
+let erreurJusqua = 0;
+let arme = null, armeMinuteur = null; // absent ou hors-gel : un premier appui arme, le second confirme
+let ciJour = 0;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const deg = t => String(Math.round(t * 10) / 10).replace('.', ',') + '°';
+function memoire(cle, valeur) {
+  try {
+    if (valeur === undefined) return localStorage.getItem(cle);
+    localStorage.setItem(cle, valeur);
+  } catch (e) { /* stockage indisponible : tant pis */ }
+  return null;
+}
+
+/* ---------- onglets ---------- */
+function montrer(o) {
+  if (ONGLETS.indexOf(o) < 0) o = 'maison';
+  ONGLETS.forEach(x => { $(x).className = 'ecran' + (x === o ? ' on' : ''); });
+  [].forEach.call($('onglets').children, b => { b.className = b.getAttribute('data-onglet') === o ? 'on' : ''; });
+  memoire('onglet', o);
+  window.scrollTo(0, 0);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-onglet]');
+  if (b) montrer(b.getAttribute('data-onglet'));
+});
+
+/* ---------- données ---------- */
+async function charger() {
+  try {
+    const r = await fetch('donnees?' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    D = await r.json();
+    horsLigne = false;
+    memoire('donnees', JSON.stringify(D));
+  } catch (e) { horsLigne = true; }
+  rendre();
+}
+function rendre() {
+  nuit();
+  rendreMaison();
+  rendreChauffage();
+  rendreMenage();
+  rendreSport();
+  rendreCine();
+}
+// le soir, la palette sombre de l'écran, calée sur le coucher du soleil (repli 21 h → 7 h)
+function nuit() {
+  const s = (D && D.soleil) || { lever: 7 * 60, coucher: 21 * 60 };
+  const n = new Date(), mn = n.getHours() * 60 + n.getMinutes();
+  const soir = mn >= s.coucher || mn < s.lever;
+  document.body.className = soir ? 'nuit' : '';
+  $('couleur-theme').setAttribute('content', soir ? '#2e2d28' : '#f6f1e8');
+}
+
+/* ---------- maison ---------- */
+function rendreMaison() {
+  $('ma-lab').textContent = horsLigne ? 'la maison · hors connexion' : 'la maison · lille';
+  $('ma-date').textContent = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  if (!D) return;
+  $('ma-voeu').textContent = (D.moment && D.moment.texte) || '';
+  const m = D.meteo || {};
+  $('ma-temp').textContent = m.temp || '—';
+  $('ma-ciel').innerHTML = esc(m.libelle || '') + '<br>' + esc(m.minmax || '');
+  $('ma-conseil').textContent = m.conseil || '';
+  const c = D.chauffage;
+  if (c && c.pieces) {
+    const ma = c.maison || {};
+    $('ma-dedans').style.display = '';
+    $('ma-dedans-v').textContent = c.mesureTxt || '—';
+    $('ma-dedans-s').innerHTML = ma.chauffent
+      ? '<i class="flamme"></i>' + ma.chauffent + (ma.chauffent > 1 ? ' pièces chauffent' : ' pièce chauffe')
+      : 'rien ne chauffe';
+    $('ma-dedans-p').textContent = resumeMode(c);
+  } else $('ma-dedans').style.display = 'none';
+  const me = D.menage;
+  $('ma-menage').innerHTML = me
+    ? '<div class="it">' + esc(me.auj.nom) + '<small>' + esc(me.auj.tache) + '</small></div>' +
+      '<div class="it demain">demain · ' + esc(me.demain.nom) + '<small>' + esc(me.demain.tache) + '</small></div>'
+    : '';
+  $('ma-agenda').innerHTML = agendaCourt(D.agenda);
+}
+// aujourd'hui puis à venir, trois rendez-vous au plus
+function agendaCourt(a) {
+  if (!a) return '';
+  const tmp = document.createElement('div');
+  const items = [];
+  tmp.innerHTML = a.auj || '';
+  [].forEach.call(tmp.querySelectorAll('.it'), it => {
+    const sm = it.querySelector('small');
+    if (sm && /journée libre/.test(sm.textContent)) return;
+    if (sm) sm.textContent = "aujourd'hui · " + sm.textContent;
+    items.push(it.outerHTML);
+  });
+  tmp.innerHTML = a.venir || '';
+  [].forEach.call(tmp.querySelectorAll('.it'), it => {
+    const sm = it.querySelector('small');
+    if (sm && /rien devant/.test(sm.textContent)) return;
+    items.push(it.outerHTML);
+  });
+  return items.slice(0, 3).join('') || '<div class="it">rien de prévu<small>la semaine est calme</small></div>';
+}
+
+/* ---------- chauffage ---------- */
+function modeBase(c) {
+  const m = (c.maison && c.maison.mode) || 'schedule';
+  return m === 'away' ? 'absent' : m === 'hg' ? 'horsgel' : 'programme';
+}
+function resumeMode(c) {
+  const ma = c.maison || {}, base = modeBase(c);
+  if (base === 'absent') return 'absent partout · ' + (c.absent != null ? deg(c.absent) : '');
+  if (base === 'horsgel') return 'hors-gel partout · ' + (c.horsGel != null ? deg(c.horsGel) : '');
+  return 'au programme' + (ma.aLaMain ? ' · ' + ma.aLaMain + ' à la main' : '');
+}
+function rendreChauffage() {
+  const c = D && D.chauffage, zone = $('ch-pieces');
+  const pret = !!(c && c.pieces);
+  $('ch-modes').style.display = pret ? '' : 'none';
+  if (!pret) {
+    $('ch-etat').textContent = !D ? '' : c ? 'lecture du thermostat en cours' : 'chauffage non branché';
+    zone.innerHTML = '';
+    $('ch-note').textContent = '';
+    return;
+  }
+  const ma = c.maison || {}, base = modeBase(c);
+  if (Date.now() >= erreurJusqua) {
+    const etat = $('ch-etat');
+    etat.className = 'etat';
+    etat.textContent = resumeMode(c) + ' · ' + (ma.chauffent ? ma.chauffent + (ma.chauffent > 1 ? ' pièces chauffent' : ' pièce chauffe') : 'rien ne chauffe');
+  }
+  Object.keys(LIBELLES).forEach(k => {
+    const b = $('ch-m-' + k);
+    b.className = (k === base ? 'on' : '') + (arme === k ? ' arme' : '');
+    b.textContent = arme === k ? 'confirmer ?' : LIBELLES[k];
+  });
+  if (arme && Date.now() >= erreurJusqua) $('ch-etat').textContent = 'touche encore pour passer toute la maison en ' + LIBELLES[arme];
+  zone.innerHTML = c.pieces.map(p => {
+    const r = reglages[p.id];
+    const cible = r ? r.cible : p.consigne;
+    const main = p.mode === 'manual' || p.mode === 'max';
+    return '<div class="piece' + (p.chauffe ? ' chaud' : '') + (ouverte === p.id ? ' ouvert' : '') + '" data-piece="' + esc(p.id) + '">' +
+      '<button class="tete" data-action="ouvrir">' +
+        '<div class="l1"><div class="n">' + esc(p.nom) + '</div><div class="m opt">' + esc(p.mesureTxt) + '</div></div>' +
+        '<div class="l2"><div class="' + (main ? 'main' : '') + '">' + (p.chauffe ? '<i class="flamme"></i>' : '') + esc(p.statut) + '</div>' +
+        '<div class="' + (main ? 'main' : '') + '">' + esc(p.ligne) + '</div></div>' +
+      '</button>' +
+      '<div class="reg' + (base !== 'programme' ? ' off' : '') + '">' +
+        '<button data-action="moins" aria-label="baisser"></button>' +
+        '<div class="c opt"><small>' + (r ? (r.envoi ? 'envoi' : 'réglage') : 'consigne') + '</small>' + (typeof cible === 'number' ? deg(cible) : '—') + '</div>' +
+        '<button class="plus" data-action="plus" aria-label="monter"></button>' +
+      '</div>' +
+      (main ? '<button class="retour" data-action="programme">revenir au programme</button>' : '') +
+    '</div>';
+  }).join('');
+  $('ch-note').textContent = base !== 'programme' ? 'pour régler une pièce, repasse d\'abord au programme.' : '';
+}
+$('ch-pieces').addEventListener('click', e => {
+  const b = e.target.closest('[data-action]'), piece = e.target.closest('[data-piece]');
+  if (!b || !piece) return;
+  const id = piece.getAttribute('data-piece'), action = b.getAttribute('data-action');
+  if (action === 'ouvrir') { ouverte = ouverte === id ? null : id; rendreChauffage(); }
+  else if (action === 'plus' || action === 'moins') pas(id, action === 'plus' ? 1 : -1);
+  else if (action === 'programme') commande('programme?piece=' + encodeURIComponent(id));
+});
+$('ch-modes').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]');
+  if (b) mode(b.getAttribute('data-mode'));
+});
+// −/+ : les appuis se cumulent au demi-degré, un seul envoi 1,5 s après le dernier
+function pas(id, sens) {
+  const c = D && D.chauffage;
+  if (!c || occupe || modeBase(c) !== 'programme') return;
+  const p = c.pieces.find(x => x.id === id);
+  if (!p) return;
+  const b = p.bornes || { min: 15, max: 23, pas: 0.5 };
+  const r = reglages[id] || (reglages[id] = { cible: typeof p.consigne === 'number' ? p.consigne : 19 });
+  if (r.envoi) return;
+  r.cible = Math.min(b.max, Math.max(b.min, Math.round((r.cible + sens * (b.pas || 0.5)) * 2) / 2));
+  clearTimeout(r.minuteur);
+  r.minuteur = setTimeout(() => envoyer(id), 1500);
+  rendreChauffage();
+}
+async function envoyer(id) {
+  const r = reglages[id], c = D && D.chauffage, p = c && c.pieces.find(x => x.id === id);
+  if (!r) return;
+  if (p && r.cible === p.consigne) { delete reglages[id]; rendreChauffage(); return; } // revenu au point de départ
+  r.envoi = true;
+  await commande('consigne?t=' + r.cible + '&piece=' + encodeURIComponent(id));
+  delete reglages[id];
+  rendreChauffage();
+}
+function mode(k) {
+  const c = D && D.chauffage;
+  if (!c || !c.pieces || occupe) return;
+  const base = modeBase(c);
+  if (k === base && !(k === 'programme' && c.maison && c.maison.aLaMain)) return;
+  if (k !== 'programme' && arme !== k) { // toute la maison : on confirme d'un second appui
+    arme = k;
+    clearTimeout(armeMinuteur);
+    armeMinuteur = setTimeout(() => { arme = null; rendreChauffage(); }, 4000);
+    rendreChauffage();
+    return;
+  }
+  arme = null;
+  clearTimeout(armeMinuteur);
+  commande(k);
+}
+async function commande(chemin) {
+  occupe = true;
+  rendreChauffage();
+  let r = null;
+  try {
+    const rep = await fetch('../chauffage/' + chemin + (chemin.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now(), { cache: 'no-store' });
+    r = await rep.json();
+  } catch (e) { /* réseau : traité comme un refus */ }
+  occupe = false;
+  if (r && r.ok && r.chauffage) D.chauffage = r.chauffage;
+  else {
+    erreurJusqua = Date.now() + 6000;
+    $('ch-etat').className = 'etat erreur';
+    $('ch-etat').textContent = (r && r.message) || 'le thermostat n\'a pas répondu, réessaie dans un instant';
+    setTimeout(rendreChauffage, 6100);
+  }
+  rendre();
+  setTimeout(charger, 4500); // le serveur relit le vrai état 4 s après une commande
+}
+
+/* ---------- ménage : cette semaine et la suivante ---------- */
+function rendreMenage() {
+  if (!D || !D.menage) { $('me-plan').innerHTML = D ? '<div class="vide">pas de planning</div>' : ''; return; }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = D.menage.planning || '';
+  const sems = tmp.querySelectorAll('.sem');
+  $('me-plan').innerHTML = [].slice.call(sems, sems.length > 2 ? 1 : 0).map(s => s.outerHTML).join('');
+}
+
+/* ---------- sport ---------- */
+function rendreSport() {
+  if (!D) return;
+  $('sp-liste').innerHTML = (D.sport && D.sport.detail) || '<div class="vide">pas de match prévu</div>';
+}
+
+/* ---------- ciné ---------- */
+function rendreCine() {
+  if (!D) return;
+  const ci = D.cinema || {};
+  $('ci-carte').style.display = ci.selection ? '' : 'none';
+  $('ci-selection').innerHTML = ci.selection || '';
+  const labels = ci.labels || [];
+  if (ciJour >= labels.length) ciJour = 0;
+  $('ci-jours').innerHTML = labels.length > 1
+    ? labels.map((l, i) => '<button data-jour="' + i + '" class="' + (i === ciJour ? 'on' : '') + '">' + esc(l) + '</button>').join('')
+    : '';
+  $('ci-liste').innerHTML = (ci.jours && ci.jours[ciJour]) || (ci.selection ? '' : '<div class="vide">pas de séance trouvée</div>');
+}
+$('ci-jours').addEventListener('click', e => {
+  const b = e.target.closest('[data-jour]');
+  if (b) { ciJour = +b.getAttribute('data-jour'); rendreCine(); }
+});
+
+/* ---------- lancement ---------- */
+try { D = JSON.parse(memoire('donnees') || 'null'); } catch (e) { D = null; }
+montrer(memoire('onglet') || 'maison');
+rendre();
+charger();
+setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 60000);
+setInterval(nuit, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') charger(); });
+</script>
+</body>
+</html>

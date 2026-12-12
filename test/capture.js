@@ -5,6 +5,7 @@
    usage : node test/mock.js &  puis
            NODE_PATH=$(npm root -g) node test/capture.js [url] [dossier de sortie]
            … [url] [dossier] chauffage   (accueil, puis écrans pièces, détail et programme)
+           … [url] [dossier] mobile      (appli téléphone : ses cinq onglets au format iphone)
    (playwright est installé en global dans l'environnement de dev ; chromium
     dans /opt/pw-browsers) */
 'use strict';
@@ -73,6 +74,22 @@ function chauffage(code) {
   await attendreServeur();
   const browser = await chromium.launch();
   const ipad = { width: 1024, height: 768 };
+  if (process.argv[4] === 'mobile') {
+    // node test/capture.js <url> <dossier> mobile : l'appli téléphone ({basePath}/m/), onglet par onglet
+    for (const o of ['maison', 'chauffage', 'menage', 'sport', 'cine']) {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, timezoneId: 'Europe/Paris', locale: 'fr-FR' });
+      const page = await ctx.newPage();
+      await page.goto(URL0 + 'm/', { waitUntil: 'load' });
+      await page.waitForTimeout(1200);
+      await page.click('nav [data-onglet=' + o + ']');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(OUT, 'mobile-' + o + '.png') });
+      console.log('→', path.join(OUT, 'mobile-' + o + '.png'));
+      await ctx.close();
+    }
+    await browser.close();
+    return;
+  }
   await capture(browser, 'ipad-accueil', ipad, URL0);
   if (process.argv[4] === 'chauffage') {
     // node test/capture.js <url> <dossier> chauffage : seulement les écrans du chauffage
