@@ -131,7 +131,7 @@ Pour voir à blanc, avant d'appliquer, dans quelle ligne tombe chaque pièce : `
 
 ## 5 ter · appli téléphone
 
-Une version légère de l'écran pour smartphone, avec cinq onglets : maison, chauffage, ménage, sport et ciné. Sur l'iPhone, dans Safari :
+Une version légère de l'écran pour smartphone, avec six onglets : maison, agenda, chauffage, ménage, sport et ciné. Sur l'iPhone, dans Safari :
 
 1. Ouvrir `http://<ip-du-vps>:8017/<chemin-secret>/m/`.
 2. Partager, puis « Sur l'écran d'accueil ».

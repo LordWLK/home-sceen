@@ -1566,7 +1566,7 @@ function donneesMobile() {
     moment: momentDuJour(),
     chauffage: chauffageMobile(),
     menage: menageMobile(),
-    agenda: { auj: donnees.agenda.auj, venir: donnees.agenda.venir },
+    agenda: { auj: donnees.agenda.auj, venir: donnees.agenda.venir, semaines: donnees.agenda.semaines },
     sport: { detail: donnees.sport.detail },
     cinema: { selection: donnees.cinema.html, jours: donnees.cinema.detailJours, labels: donnees.cinema.joursLabel },
     figees: sourcesFigees(),

@@ -51,6 +51,27 @@
   .duo .it.demain { opacity:.7; }
   .duo .it small { letter-spacing:.12em; }
 
+  /* ---------- agenda : la semaine, tous les calendriers ---------- */
+  .ag-nav { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+  .ag-nav .rge { font-size:12.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#75815f; text-align:center; flex:1; }
+  .ag-nav button { width:42px; height:42px; border-radius:50%; border:1.5px solid #b9c0a6; position:relative; flex:0 0 auto; }
+  .ag-nav button:before { content:''; position:absolute; left:14px; top:12.5px; border-style:solid; border-width:7px 9px 7px 0; border-color:transparent #75815f transparent transparent; }
+  .ag-nav button.suiv:before { left:16px; border-width:7px 0 7px 9px; border-color:transparent transparent transparent #75815f; }
+  .ag-nav button:disabled { opacity:.3; }
+  #ag-jours .jour { margin-top:18px; }
+  #ag-jours .jh { font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a7d66; padding:0 0 6px 2px; }
+  #ag-jours .jour.today .jh { display:inline-block; color:#f4f0e4; background:#75815f; border-radius:12px; padding:5px 12px; margin-bottom:2px; }
+  #ag-jours .jour.sansrdv .jh:after { content:' · rien'; color:#c4b9a3; }
+  #ag-jours .ev { background:#eef0e6; border-left:3px solid #75815f; border-radius:10px; padding:9px 12px; margin-top:7px; }
+  #ag-jours .ev .h { font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#75815f; }
+  #ag-jours .ev .t { font-size:15px; font-weight:600; line-height:1.25; margin-top:2px; color:#3f3d34; }
+  #ag-jours .ev.allday { border-left-color:#b96f45; }
+  #ag-jours .ev.allday .h { color:#b96f45; }
+  #ag-jours .ev.epingle { border-left-width:7px; }
+  #ag-jours .ev .p { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:7px; vertical-align:1px; }
+  #ag-jours .ev .p.a { background:#75815f; } #ag-jours .ev .p.i { background:#b96f45; }
+  .astuce { font-family:Georgia,serif; font-style:italic; font-size:13.5px; color:#b3a78e; margin-top:22px; text-align:center; }
+
   /* ---------- chauffage ---------- */
   .etat { font-family:Georgia,serif; font-style:italic; font-size:15px; color:#a2947c; margin-top:6px; min-height:19px; }
   .etat.erreur { color:#b96f45; }
@@ -125,11 +146,14 @@
 
   /* ---------- barre d'onglets ---------- */
   .onglets { position:fixed; left:0; right:0; bottom:0; display:flex; background:#f6f1e8; border-top:1px solid #e6dccb; padding:9px 0 calc(env(safe-area-inset-bottom) + 8px); transition:background-color 1s; }
-  .onglets button { flex:1; text-align:center; font-size:9.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b3a78e; padding:2px 0; }
+  .onglets button { flex:1; min-width:0; text-align:center; font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#b3a78e; padding:2px 0; }
   .onglets button.on { color:#35342d; }
   .onglets i { display:block; margin:0 auto 6px; height:20px; position:relative; }
   .ic-maison { width:18px; border:2.5px solid currentColor; border-bottom:0; border-radius:9px 9px 0 0; }
   .onglets .on .ic-maison { border-color:#75815f; }
+  .ic-agenda { width:20px; }
+  .ic-agenda:before { content:''; position:absolute; left:1px; top:2px; width:18px; height:17px; border:2.5px solid currentColor; border-top-width:5px; border-radius:4px; box-sizing:border-box; }
+  .onglets .on .ic-agenda:before { border-color:#75815f; }
   .ic-chauf { width:20px; }
   .ic-chauf:before { content:''; position:absolute; left:3px; top:4px; width:13px; height:13px; background:currentColor; border-radius:0 50% 50% 50%; transform:rotate(45deg); }
   .onglets .on .ic-chauf:before { background:#b96f45; }
@@ -167,6 +191,13 @@
   .nuit .reg button { border-color:rgba(216,210,196,.3); }
   .nuit #me-plan .row { background:#38362f; } .nuit #me-plan .row.today { background:#454136; }
   .nuit #me-plan .nm { color:#e2ddce; } .nuit #me-plan .tk, .nuit #me-plan .jr { color:#9b917d; }
+  .nuit .ag-nav button { border-color:#525c43; }
+  .nuit .ag-nav .rge { color:#a3ad88; }
+  .nuit #ag-jours .jh { color:#9b917d; } .nuit #ag-jours .jour.sansrdv .jh:after { color:#6f6858; }
+  .nuit #ag-jours .jour.today .jh { background:#525c43; color:#ddd8c9; }
+  .nuit #ag-jours .ev { background:#38362f; } .nuit #ag-jours .ev .t { color:#e2ddce; }
+  .nuit #ag-jours .ev .p.a { background:#8a9370; } .nuit #ag-jours .ev .p.i { background:#c98b60; }
+  .nuit .astuce { color:#7d7563; }
   .nuit #sp-liste .match { background:#38362f; } .nuit #sp-liste .aff { color:#e2ddce; }
   .nuit #sp-liste .cal .h { color:#d9c9a5; }
   .nuit #ci-liste .cine { background:#38322c; } .nuit #ci-liste .ch { color:#c98b60; border-bottom-color:#4a4038; }
@@ -193,8 +224,20 @@
   </button>
   <div class="duo">
     <div class="ol" data-onglet="menage"><h3>ménage</h3><div id="ma-menage"></div></div>
-    <div class="sa"><h3>à venir</h3><div id="ma-agenda"></div></div>
+    <div class="sa" data-onglet="agenda"><h3>à venir</h3><div id="ma-agenda"></div></div>
   </div>
+</section>
+
+<!-- ======== agenda ======== -->
+<section class="ecran" id="agenda">
+  <h1 class="titre">agenda</h1>
+  <div class="ag-nav">
+    <button class="prec" id="ag-prec" aria-label="semaine précédente"></button>
+    <div class="rge" id="ag-label"></div>
+    <button class="suiv" id="ag-suiv" aria-label="semaine suivante"></button>
+  </div>
+  <div id="ag-jours"></div>
+  <div class="astuce" id="ag-astuce">touche un rendez-vous à pastille pour l'épingler à l'accueil de l'écran</div>
 </section>
 
 <!-- ======== chauffage ======== -->
@@ -233,6 +276,7 @@
 
 <nav class="onglets" id="onglets">
   <button data-onglet="maison"><i class="ic-maison"></i>maison</button>
+  <button data-onglet="agenda"><i class="ic-agenda"></i>agenda</button>
   <button data-onglet="chauffage"><i class="ic-chauf"></i>chauffage</button>
   <button data-onglet="menage"><i class="ic-menage"></i>ménage</button>
   <button data-onglet="sport"><i class="ic-sport"></i>sport</button>
@@ -241,7 +285,7 @@
 
 <script>
 'use strict';
-const ONGLETS = ['maison', 'chauffage', 'menage', 'sport', 'cine'];
+const ONGLETS = ['maison', 'agenda', 'chauffage', 'menage', 'sport', 'cine'];
 const LIBELLES = { programme: 'programme', absent: 'absent', horsgel: 'hors-gel' };
 let D = null;                // dernières données reçues (gardées pour un affichage immédiat au lancement)
 let horsLigne = false;
@@ -251,6 +295,7 @@ let occupe = false;          // une commande est en route
 let erreurJusqua = 0;
 let arme = null, armeMinuteur = null; // absent ou hors-gel : un premier appui arme, le second confirme
 let ciJour = 0;
+let agIdx = 1; // semaines -1 à +6 : l'indice 1 est la semaine en cours
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -290,6 +335,7 @@ async function charger() {
 function rendre() {
   nuit();
   rendreMaison();
+  rendreAgenda();
   rendreChauffage();
   rendreMenage();
   rendreSport();
@@ -350,6 +396,29 @@ function agendaCourt(a) {
     items.push(it.outerHTML);
   });
   return items.slice(0, 3).join('') || '<div class="it">rien de prévu<small>la semaine est calme</small></div>';
+}
+
+/* ---------- agenda : les semaines pré-rendues par le serveur, tous calendriers ---------- */
+function rendreAgenda() {
+  const sem = (D && D.agenda && D.agenda.semaines) || [];
+  if (!sem.length) { $('ag-label').textContent = D ? 'agenda indisponible' : ''; $('ag-jours').innerHTML = ''; return; }
+  agIdx = Math.max(0, Math.min(sem.length - 1, agIdx));
+  $('ag-label').textContent = sem[agIdx].label;
+  $('ag-jours').innerHTML = sem[agIdx].html;
+  [].forEach.call($('ag-jours').querySelectorAll('.jour'), j => { if (!j.querySelector('.ev')) j.className += ' sansrdv'; });
+  $('ag-prec').disabled = agIdx === 0;
+  $('ag-suiv').disabled = agIdx === sem.length - 1;
+  $('ag-astuce').style.display = $('ag-jours').querySelector('[onclick]') ? '' : 'none';
+}
+$('ag-prec').addEventListener('click', () => { agIdx--; rendreAgenda(); });
+$('ag-suiv').addEventListener('click', () => { agIdx++; rendreAgenda(); });
+// appelée par les rendez-vous perso de la semaine (attribut onclick posé par le serveur) :
+// bascule leur épinglage sur l'arche de l'accueil de l'écran, comme depuis l'ipad
+function epingler(k) {
+  fetch('../agenda/epingle?k=' + k + '&_=' + Date.now(), { cache: 'no-store' }).catch(() => {});
+  setTimeout(charger, 1500);
+  setTimeout(charger, 3500);
+  return false;
 }
 
 /* ---------- chauffage ---------- */
