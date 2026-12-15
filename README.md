@@ -137,7 +137,9 @@ Une version légère de l'écran pour smartphone, avec six onglets : maison, age
 2. Partager, puis « Sur l'écran d'accueil ».
 3. L'appli s'ouvre ensuite en plein écran depuis son icône, à la maison comme en 4G.
 
-Comme pour l'iPad, le chemin secret est la seule protection : quiconque le connaît peut régler le chauffage. Passer toute la maison en absent ou en hors-gel demande un second appui.
+Dans l'onglet chauffage, « programme › » (en haut à droite) ouvre le programme maison, comme sur l'iPad : réveil en semaine et le week-end, une barre de 24 h par pièce, et en touchant une pièce la liste de ses plages. Toucher une plage règle son début, sa fin et sa température.
+
+Comme pour l'iPad, le chemin secret est la seule protection : quiconque le connaît peut régler le chauffage. Passer toute la maison en absent ou en hors-gel, revenir à l'ancien planning ou reprendre le programme d'origine demande un second appui.
 
 ## 6 · chemin secret et lancement
 

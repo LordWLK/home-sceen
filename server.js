@@ -1544,18 +1544,25 @@ function menageMobile() {
   };
   return { auj: jour(0), demain: jour(1), planning: donnees.menage.planning };
 }
-// le chauffage sans le programme maison (lourd, réservé à l'ipad) ; les commandes renvoient
-// l'objet complet, qui garde les mêmes champs
+// le chauffage allégé (sans le détail du jour de chaque pièce), avec le programme maison
+// (7 ko environ) ; les commandes renvoient l'objet complet, qui garde les mêmes champs
+function planningMobile(pl) {
+  if (!pl) return null;
+  const reste = Object.assign({}, pl);
+  delete reste.repartition; // le détail de la répartition des pièces ne sert qu'au débogage
+  return reste;
+}
 function chauffageMobile() {
   if (!chauffageActif()) return null;
   const c = donnees.chauffage;
-  if (!c || !c.pieces) return { attente: true };
+  if (!c || !c.pieces) return { attente: true, planning: planningMobile(c && c.planning ? c.planning : apercuPlanning(chTopo)) };
   return {
     mesureTxt: c.mesureTxt, horsGel: c.horsGel, absent: c.absent, maison: c.maison,
     pieces: c.pieces.map(p => ({
       id: p.id, nom: p.nom, mesureTxt: p.mesureTxt, consigne: p.consigne, consigneTxt: p.consigneTxt,
       mode: p.mode, ligne: p.ligne, statut: p.statut, chauffe: p.chauffe, bornes: p.bornes,
     })),
+    planning: planningMobile(c.planning),
   };
 }
 function donneesMobile() {

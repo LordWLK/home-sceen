@@ -104,6 +104,66 @@
   .piece .retour { display:none; width:100%; text-align:center; font-family:Georgia,serif; font-style:italic; font-size:14px; padding:0 0 14px; text-decoration:underline; text-underline-offset:3px; }
   .piece.ouvert .retour { display:block; }
   .note { font-size:12px; color:#a2947c; margin-top:16px; line-height:1.5; }
+  /* lien vers le programme, à droite du titre (comme sur l'ipad) */
+  .tete-ecran { display:flex; align-items:center; justify-content:space-between; }
+  .lien-d { text-align:right; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a7d66; padding:8px 0 8px 12px; line-height:1.6; flex:0 0 auto; }
+  .lien-d .l:after { content:'\203A'; margin-left:7px; font-size:17px; line-height:0; vertical-align:-1px; }
+  .lien-d .a-faire { display:block; color:#b96f45; }
+  .lien-d .a-faire:before { content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:#b96f45; margin-right:7px; vertical-align:1px; }
+
+  /* ---------- programme maison : une barre de 24 h par pièce ---------- */
+  .retour-ecran { display:block; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a7d66; padding:2px 16px 10px 0; margin-top:-16px; }
+  .retour-ecran:before { content:'\2039'; margin-right:7px; font-size:17px; line-height:0; vertical-align:-1px; }
+  #pg-jours { margin-top:16px; }
+  .pg-reveil { display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding:12px 0; border-top:1px solid #e6dccb; border-bottom:1px solid #e6dccb; }
+  .pg-reveil .lab2 { font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#a2947c; line-height:1.6; }
+  .rg { display:flex; align-items:center; flex:0 0 auto; }
+  .rg button { width:40px; height:40px; border-radius:50%; border:1.5px solid #c9b79a; position:relative; flex:0 0 auto; color:#8a7d66; touch-action:manipulation; }
+  .rg button:active { background:#ebe2d1; }
+  .rg button:before, .rg button.plus:after { content:''; position:absolute; background:currentColor; border-radius:2px; }
+  .rg button:before { left:12.5px; top:17.25px; width:12px; height:2.5px; }
+  .rg button.plus:after { left:17.25px; top:12.5px; width:2.5px; height:12px; }
+  .rg .val { width:86px; text-align:center; font-size:22px; color:#33322b; white-space:nowrap; }
+  .rg .val.modif { color:#b96f45; }
+  .pg-echelle { position:relative; height:14px; margin-top:18px; font-size:10px; font-weight:700; letter-spacing:.06em; color:#b3a78e; }
+  .pg-echelle span { position:absolute; top:0; transform:translateX(-50%); white-space:nowrap; }
+  .pg-echelle span:first-child { transform:none; }
+  .pg-echelle span:last-child { transform:translateX(-100%); }
+  .pg-l { margin-top:12px; }
+  .pg-tete { display:block; width:100%; text-align:left; }
+  .pg-n { display:flex; align-items:baseline; justify-content:space-between; }
+  .pg-n .nom { font-family:Georgia,serif; font-style:italic; font-size:18px; color:#4a463c; flex:0 0 auto; }
+  .pg-n .qui { font-size:9.5px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:#a2947c; padding-left:12px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pg-n .qui.aucune { color:#c9b79a; }
+  .pg-barre { position:relative; height:34px; border-radius:17px; overflow:hidden; background:#efe8d8; margin-top:6px; }
+  .pg-barre i { position:absolute; top:0; bottom:0; border-left:2px solid #f6f1e8; font-style:normal; font-size:11px; font-weight:700; text-align:center; line-height:34px; overflow:hidden; white-space:nowrap; }
+  .pg-barre i.prem { border-left:0; }
+  .pg-barre i.sel { box-shadow:inset 0 0 0 2.5px #35342d; }
+  .pg-barre b { position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#35342d; opacity:.45; }
+  .pg-plages { margin-top:8px; background:#efe8d8; border-radius:18px; overflow:hidden; }
+  .pg-p { display:flex; align-items:center; width:100%; text-align:left; padding:10px 16px; border-top:1px solid rgba(53,52,45,.07); }
+  .pg-p:first-child { border-top:0; }
+  .pg-p.sel { background:#e5dccb; }
+  .pg-p .pt { width:14px; height:14px; border-radius:50%; flex:0 0 auto; margin-right:12px; }
+  .pg-p .h { flex:1; min-width:0; font-size:15px; font-weight:600; color:#3f3d34; }
+  .pg-p .h small { display:block; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#a2947c; margin-top:1px; }
+  .pg-p .t { font-size:20px; flex:0 0 auto; padding-left:10px; }
+  .pg-ed { background:#e5dccb; padding:2px 16px 14px 42px; }
+  .pg-ctl { display:flex; align-items:center; justify-content:space-between; padding:5px 0; }
+  .pg-ctl .lab3 { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#8a7d66; line-height:1.4; padding-right:8px; }
+  .pg-ctl .lab3 small { display:block; font-size:9.5px; letter-spacing:.08em; color:#a2947c; margin-top:1px; }
+  .pg-ctl .rg .val { width:78px; font-size:20px; }
+  .pg-pied { display:flex; align-items:center; justify-content:space-between; margin-top:8px; }
+  .pg-portee { font-family:Georgia,serif; font-style:italic; font-size:13px; color:#8a7d66; line-height:1.35; padding-right:12px; }
+  .pg-portee.erreur { color:#b96f45; }
+  .pg-ok { flex:0 0 auto; font-family:Georgia,serif; font-style:italic; font-size:16px; color:#8a7d66; padding:6px 20px; border:1.5px solid #c9b79a; border-radius:18px; }
+  .pg-bas { margin-top:28px; text-align:center; }
+  .pg-act { display:inline-block; font-family:Georgia,serif; font-style:italic; font-size:19px; color:#fff; background:#b96f45; border-radius:24px; padding:11px 30px; }
+  .pg-act:active { background:#a05a34; }
+  .pg-act.occupe { opacity:.6; }
+  .pg-explic { margin-top:12px; font-size:10.5px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#a2947c; line-height:1.7; }
+  .pg-explic.erreur { color:#b96f45; }
+  .pg-lien { display:table; margin:14px auto 0; font-family:Georgia,serif; font-style:italic; font-size:15px; color:#8a7d66; border-bottom:1px solid #d6c9b2; padding-bottom:1px; }
 
   /* ---------- ménage ---------- */
   .legende { margin-top:10px; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; color:#8a7d66; }
@@ -202,6 +262,30 @@
   .nuit #sp-liste .cal .h { color:#d9c9a5; }
   .nuit #ci-liste .cine { background:#38322c; } .nuit #ci-liste .ch { color:#c98b60; border-bottom-color:#4a4038; }
   .nuit #ci-liste .film .n { color:#e2ddce; } .nuit #ci-liste .film .se { color:#b3ad9c; }
+  .nuit .lien-d, .nuit .retour-ecran { color:#9b917d; }
+  .nuit .lien-d .a-faire { color:#c98b60; } .nuit .lien-d .a-faire:before { background:#c98b60; }
+  .nuit .pg-reveil { border-color:#45413a; }
+  .nuit .rg button { border-color:#5a554a; color:#b3ad9c; }
+  .nuit .rg button:active { background:#45413a; }
+  .nuit .rg .val { color:#e8e2d3; } .nuit .rg .val.modif { color:#c98b60; }
+  .nuit .pg-echelle { color:#7d7563; }
+  .nuit .pg-n .nom { color:#d8d2c4; }
+  .nuit .pg-barre { background:#38362f; }
+  .nuit .pg-barre i { border-left-color:#2e2d28; opacity:.72; }
+  .nuit .pg-barre i.sel { opacity:1; box-shadow:inset 0 0 0 2.5px #e8e2d3; }
+  .nuit .pg-barre b { background:#e8e2d3; }
+  .nuit .pg-plages { background:#38362f; }
+  .nuit .pg-p { border-top-color:rgba(216,210,196,.08); }
+  .nuit .pg-p.sel, .nuit .pg-ed { background:#454136; }
+  .nuit .pg-p .h { color:#e2ddce; }
+  .nuit .pg-p .pt { opacity:.85; }
+  .nuit .pg-ctl .lab3, .nuit .pg-portee { color:#a89e88; }
+  .nuit .pg-ctl .lab3 small { color:#8c8370; }
+  .nuit .pg-portee.erreur { color:#c98b60; }
+  .nuit .pg-ok { color:#b3ad9c; border-color:#5a554a; }
+  .nuit .pg-act { background:#a05a34; }
+  .nuit .pg-explic { color:#9b917d; } .nuit .pg-explic.erreur { color:#c98b60; }
+  .nuit .pg-lien { color:#b3ad9c; border-bottom-color:#5a554a; }
 </style>
 </head>
 <body>
@@ -242,7 +326,10 @@
 
 <!-- ======== chauffage ======== -->
 <section class="ecran" id="chauffage">
-  <h1 class="titre">chauffage</h1>
+  <div class="tete-ecran">
+    <h1 class="titre">chauffage</h1>
+    <button class="lien-d" id="ch-lien" data-onglet="programme" style="display:none"></button>
+  </div>
   <div class="etat" id="ch-etat"></div>
   <div class="pills" id="ch-modes">
     <button id="ch-m-programme" data-mode="programme">programme</button>
@@ -251,6 +338,30 @@
   </div>
   <div id="ch-pieces"></div>
   <div class="note" id="ch-note"></div>
+</section>
+
+<!-- ======== programme maison (sous-écran du chauffage) ======== -->
+<section class="ecran" id="programme">
+  <button class="retour-ecran" data-onglet="chauffage">chauffage</button>
+  <h1 class="titre">programme</h1>
+  <div class="etat" id="pg-etat"></div>
+  <div id="pg-corps">
+    <div class="jours" id="pg-jours">
+      <button data-jour="semaine">en semaine</button>
+      <button data-jour="weekend">le week-end</button>
+    </div>
+    <div class="pg-reveil">
+      <div class="lab2" id="pg-rv-lab"></div>
+      <div class="rg">
+        <button data-rv="-1" aria-label="réveil plus tôt"></button>
+        <div class="val opt" id="pg-rv-val"></div>
+        <button class="plus" data-rv="1" aria-label="réveil plus tard"></button>
+      </div>
+    </div>
+    <div class="pg-echelle"><span style="left:0">0 h</span><span style="left:25%">6 h</span><span style="left:50%">12 h</span><span style="left:75%">18 h</span><span style="left:100%">24 h</span></div>
+    <div id="pg-lignes"></div>
+    <div class="pg-bas" id="pg-bas"></div>
+  </div>
 </section>
 
 <!-- ======== ménage ======== -->
@@ -286,13 +397,16 @@
 <script>
 'use strict';
 const ONGLETS = ['maison', 'agenda', 'chauffage', 'menage', 'sport', 'cine'];
+const PARENT = { programme: 'chauffage' }; // sous-écrans : l'onglet qui reste allumé en bas
+const ECRANS = ONGLETS.concat(Object.keys(PARENT));
 const LIBELLES = { programme: 'programme', absent: 'absent', horsgel: 'hors-gel' };
 let D = null;                // dernières données reçues (gardées pour un affichage immédiat au lancement)
 let horsLigne = false;
+let ecran = null;            // écran affiché
 let ouverte = null;          // pièce dépliée dans l'onglet chauffage
 const reglages = {};         // id de pièce → { cible, minuteur, envoi } pendant un réglage −/+
 let occupe = false;          // une commande est en route
-let erreurJusqua = 0;
+let erreurJusqua = 0, erreurMsg = '';
 let arme = null, armeMinuteur = null; // absent ou hors-gel : un premier appui arme, le second confirme
 let ciJour = 0;
 let agIdx = 1; // semaines -1 à +6 : l'indice 1 est la semaine en cours
@@ -310,9 +424,13 @@ function memoire(cle, valeur) {
 
 /* ---------- onglets ---------- */
 function montrer(o) {
-  if (ONGLETS.indexOf(o) < 0) o = 'maison';
-  ONGLETS.forEach(x => { $(x).className = 'ecran' + (x === o ? ' on' : ''); });
-  [].forEach.call($('onglets').children, b => { b.className = b.getAttribute('data-onglet') === o ? 'on' : ''; });
+  if (ECRANS.indexOf(o) < 0) o = 'maison';
+  if (ecran === 'programme' && o !== 'programme') pgFlush(); // un réglage en attente part tout de suite
+  if (o === 'programme' && ecran !== 'programme') pgEntrer();
+  ecran = o;
+  ECRANS.forEach(x => { $(x).className = 'ecran' + (x === o ? ' on' : ''); });
+  const onglet = PARENT[o] || o;
+  [].forEach.call($('onglets').children, b => { b.className = b.getAttribute('data-onglet') === onglet ? 'on' : ''; });
   memoire('onglet', o);
   window.scrollTo(0, 0);
 }
@@ -337,6 +455,7 @@ function rendre() {
   rendreMaison();
   rendreAgenda();
   rendreChauffage();
+  rendreProgramme();
   rendreMenage();
   rendreSport();
   rendreCine();
@@ -442,9 +561,11 @@ function rendreChauffage() {
     $('ch-note').textContent = '';
     return;
   }
-  const ma = c.maison || {}, base = modeBase(c);
-  if (Date.now() >= erreurJusqua) {
-    const etat = $('ch-etat');
+  const ma = c.maison || {}, base = modeBase(c), etat = $('ch-etat');
+  if (Date.now() < erreurJusqua) {
+    etat.className = 'etat erreur';
+    etat.textContent = erreurMsg;
+  } else {
     etat.className = 'etat';
     etat.textContent = resumeMode(c) + ' · ' + (ma.chauffent ? ma.chauffent + (ma.chauffent > 1 ? ' pièces chauffent' : ' pièce chauffe') : 'rien ne chauffe');
   }
@@ -528,22 +649,358 @@ function mode(k) {
 async function commande(chemin) {
   occupe = true;
   rendreChauffage();
+  rendreProgramme();
   let r = null;
   try {
     const rep = await fetch('../chauffage/' + chemin + (chemin.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now(), { cache: 'no-store' });
     r = await rep.json();
   } catch (e) { /* réseau : traité comme un refus */ }
   occupe = false;
-  if (r && r.ok && r.chauffage) D.chauffage = r.chauffage;
-  else {
+  // un refus du programme renvoie aussi l'état du serveur (retouche gardée, erreur d'envoi)
+  if (r && r.chauffage) D.chauffage = r.chauffage;
+  // pour ce qui vient de partir, la réponse fait foi (un réveil en attente part après la plage)
+  if (/^planning\/plage/.test(chemin)) pgAttente = null;
+  else if (/^planning\/reveil/.test(chemin)) pgRv = null;
+  else if (/^planning\//.test(chemin)) { pgAttente = null; pgRv = null; }
+  if (!(r && r.ok)) {
     erreurJusqua = Date.now() + 6000;
-    $('ch-etat').className = 'etat erreur';
-    $('ch-etat').textContent = (r && r.message) || 'le thermostat n\'a pas répondu, réessaie dans un instant';
-    setTimeout(rendreChauffage, 6100);
+    // message montrable du serveur (« essaie minuit ou 23 h »), sinon le refus générique
+    erreurMsg = (r && r.message) || 'le thermostat n\'a pas répondu, réessaie dans un instant';
+    setTimeout(rendre, 6100);
   }
   rendre();
   setTimeout(charger, 4500); // le serveur relit le vrai état 4 s après une commande
 }
+
+/* ---------- programme maison : une barre de 24 h par pièce, en semaine ou le week-end ----------
+   la logique de l'écran de l'ipad : toucher une pièce déplie ses plages, toucher une plage l'ouvre
+   en réglage (début, fin, température). les horaires se règlent sur la vue en semaine et le
+   week-end suit avec son réveil ; la température se règle de partout. les appuis se cumulent et
+   partent ensemble 1,5 s après le dernier ; si le programme est en place, netatmo suit aussitôt */
+let pgJour = 'semaine';      // journée affichée : 'semaine' ou 'weekend'
+let pgOuvert = null;         // indice de la pièce dépliée
+let pgSel = null;            // plage en réglage : { g, i } (i = -1 : le reste du temps)
+let pgAttente = null, pgMinuteur = null;                     // réglage pas encore parti : { de, a, t }
+let pgRv = null, pgRvJour = 'semaine', pgRvMinuteur = null;  // réveil pas encore parti (minutes)
+let pgArme = null, pgArmeMinuteur = null;                    // « revenir à… » et « d'origine » : un second appui confirme
+// teinte d'une température : du sable pâle (froid) au terracotta profond (25°), comme sur l'ipad
+const PG_TEINTES = [[16, 236, 228, 212], [17, 230, 218, 196], [18, 221, 200, 169], [19, 214, 180, 143], [20, 204, 158, 118],
+  [21, 196, 135, 94], [22, 189, 122, 82], [23, 185, 111, 69], [25, 150, 82, 47]];
+function pgTeinte(t) {
+  const a = PG_TEINTES, rgb = k => 'rgb(' + k.slice(1).join(',') + ')';
+  if (t <= a[0][0]) return rgb(a[0]);
+  for (let i = 1; i < a.length; i++) {
+    if (t <= a[i][0]) {
+      const f = (t - a[i - 1][0]) / (a[i][0] - a[i - 1][0]);
+      return 'rgb(' + [1, 2, 3].map(k => Math.round(a[i - 1][k] + f * (a[i][k] - a[i - 1][k]))).join(',') + ')';
+    }
+  }
+  return rgb(a[a.length - 1]);
+}
+const pgEncre = t => (t >= 22 ? '#fff8ee' : '#4f4535');
+const deux = n => (n < 10 ? '0' : '') + n;
+const pgHm = mn => { const h = Math.floor(mn / 60), m = mn % 60; return h + ' h' + (m ? ' ' + deux(m) : ''); };
+// heure d'un jour en minutes (0 et 1440 : minuit ; au-delà de 1440 : le lendemain)
+const pgHeure = mn => { mn = ((mn % 1440) + 1440) % 1440; return mn === 0 ? 'minuit' : pgHm(mn); };
+// écart au réveil : « -1 h », « +1 h 30 », « -45 min »
+function pgEcart(d) {
+  const a = Math.abs(d), h = Math.floor(a / 60), m = a % 60;
+  return (d < 0 ? '-' : '+') + (h ? h + ' h' + (m ? ' ' + deux(m) : '') : m + ' min');
+}
+const pgReveilDu = (pl, j) => (j === 'weekend' ? pl.reveil.weekend : pl.reveil.semaine);
+const pgAujourdhui = () => { const j = new Date().getDay(); return j === 0 || j === 6 ? 'weekend' : 'semaine'; };
+const pgPlanning = () => (D && D.chauffage && D.chauffage.planning) || null;
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+// la plage en réglage telle qu'elle est en ce moment (le reste du temps n'a qu'une température)
+function pgActuel(pl) {
+  const g = pgSel && pl.groupes[pgSel.g];
+  if (!g) return null;
+  if (pgSel.i === -1) return { t: g.base };
+  const p = g.plagesJour && g.plagesJour[pgJour][pgSel.i];
+  return p ? { de: p.de, a: p.a, t: p.t, lieDe: p.lieDe, lieA: p.lieA } : null;
+}
+// une journée calculée ici, comme le serveur : deux jours de suite du même type, on garde le second
+// (la soirée de la veille déborde après minuit) ; segments [{ de, a, t, i }]
+function pgCalcul(base, l) {
+  const t = [], src = [], segs = [];
+  for (let m = 0; m < 2880; m++) { t[m] = base; src[m] = -1; }
+  for (let k = 0; k < 2; k++) {
+    l.forEach((p, i) => {
+      if (p.a <= p.de) return;
+      for (let m = p.de; m < p.a; m++) { const x = k * 1440 + m; if (x < 2880) { t[x] = p.t; src[x] = i; } }
+    });
+  }
+  for (let m = 1440; m < 2880; m++) {
+    const d = segs[segs.length - 1];
+    if (d && d.t === t[m] && d.i === src[m]) d.a = m - 1439;
+    else segs.push({ de: m - 1440, a: m - 1439, t: t[m], i: src[m] });
+  }
+  return segs;
+}
+// les plages d'une pièce telles qu'affichées : celles du serveur, ou l'aperçu du réglage en cours
+// (mêmes règles que le serveur : la plage voisine qui touchait la bordure déplacée la suit)
+function pgApercu(g, gi) {
+  const src = (g.plagesJour && g.plagesJour[pgJour]) || [];
+  const l = src.map(p => ({ de: p.de, a: p.a, t: p.t }));
+  const n = pgAttente;
+  let base = g.base;
+  if (n && pgSel && pgSel.g === gi) {
+    if (pgSel.i === -1) base = n.t;
+    else if (l[pgSel.i]) {
+      const c = src[pgSel.i];
+      src.forEach((q, k) => {
+        if (k === pgSel.i) return;
+        if (n.de !== c.de && q.a > q.de && (q.aX === c.deX || (q.a - c.de) % 1440 === 0)) l[k].a += n.de - c.de;
+        if (n.a !== c.a && (q.a > q.de || q.deX === c.aX) && (q.deX === c.aX || (q.de - c.a) % 1440 === 0)) l[k].de += n.a - c.a;
+      });
+      l[pgSel.i] = { de: n.de, a: n.a, t: n.t };
+    }
+  }
+  return { base: base, l: l };
+}
+function pgSegments(g, gi) {
+  if (!(pgAttente && pgSel && pgSel.g === gi && g.plagesJour)) return pgJour === 'weekend' ? g.weekend : g.semaine;
+  const a = pgApercu(g, gi);
+  return pgCalcul(a.base, a.l);
+}
+function pgLigne(pl) {
+  if (pl.etat === 'actif' && pl.differe) return 'en place, mais retouché depuis dans l\'appli netatmo';
+  if (pl.etat === 'actif') return 'en place dans netatmo · planning « ' + String(pl.nom).toLowerCase() + ' »';
+  if (pl.etat === 'inactif') return 'prêt, mais netatmo suit « ' + String(pl.enCours).toLowerCase() + ' »';
+  if (pl.etat === 'modifie') return 'modifié depuis son envoi à netatmo';
+  if (pl.etat === 'indisponible') return 'lecture du thermostat en cours';
+  return 'préparé pour toi, pas encore envoyé à netatmo';
+}
+
+function rendreProgramme() {
+  const c = D && D.chauffage, pl = pgPlanning();
+  // le lien depuis l'onglet chauffage, avec « à appliquer » tant que le programme n'est pas en place
+  const lien = $('ch-lien');
+  lien.style.display = pl ? '' : 'none';
+  if (pl) {
+    const afaire = pl.etat === 'brouillon' || pl.etat === 'modifie' || pl.etat === 'inactif';
+    lien.innerHTML = '<span class="l">programme</span>' + (afaire ? '<span class="a-faire">à appliquer</span>' : '');
+  }
+  const etat = $('pg-etat');
+  $('pg-corps').style.display = pl ? '' : 'none';
+  if (!pl) {
+    etat.className = 'etat';
+    etat.textContent = !D ? '' : c ? 'lecture du thermostat en cours' : 'chauffage non branché';
+    return;
+  }
+  const enErreur = Date.now() < erreurJusqua;
+  etat.className = 'etat' + (enErreur ? ' erreur' : '');
+  etat.textContent = enErreur ? erreurMsg : pgLigne(pl);
+  [].forEach.call($('pg-jours').children, b => { b.className = b.getAttribute('data-jour') === pgJour ? 'on' : ''; });
+  // le réveil de la journée affichée ; tout chauffe une heure avant
+  const rvModif = pgRv !== null && pgRvJour === pgJour, rv = rvModif ? pgRv : pgReveilDu(pl, pgJour);
+  $('pg-rv-val').textContent = pgHm(rv);
+  $('pg-rv-val').className = 'val opt' + (rvModif ? ' modif' : '');
+  $('pg-rv-lab').innerHTML = (rvModif ? (occupe ? 'envoi' : 'réglage') : 'réveil') + '<br>chauffe dès ' + pgHm(rv - 60);
+  // maintenant : seulement si la journée affichée est celle d'aujourd'hui
+  const d = new Date(), maint = pgJour === pgAujourdhui() ? (d.getHours() * 60 + d.getMinutes()) / 14.4 : null;
+  const larg = $('pg-lignes').clientWidth || 350;
+  $('pg-lignes').innerHTML = pl.groupes.map((g, gi) => {
+    let h = '<div class="pg-l" data-g="' + gi + '"><button class="pg-tete" data-action="ligne">' +
+      '<div class="pg-n"><span class="nom">' + esc(g.nom) + '</span><span class="qui' + (g.pieces.length ? '' : ' aucune') + '">' +
+      (g.pieces.length ? esc(g.detail || g.pieces.join(' · ').toLowerCase()) : 'aucune pièce trouvée') + '</span></div><div class="pg-barre">';
+    const segs = pgSegments(g, gi);
+    segs.forEach((s, j) => {
+      const sel = !!(pgSel && pgSel.g === gi && pgSel.i === s.i), txt = deg(s.t);
+      h += '<i class="' + (j === 0 ? 'prem' : '') + (sel ? ' sel' : '') + '" style="left:' + (s.de / 14.4) + '%;width:' + ((s.a - s.de) / 14.4) +
+        '%;background:' + pgTeinte(s.t) + ';color:' + pgEncre(s.t) + '">' + ((s.a - s.de) / 1440 * larg >= txt.length * 6.5 + 10 ? txt : '') + '</i>';
+    });
+    if (maint !== null) h += '<b style="left:' + maint + '%"></b>';
+    h += '</div></button>';
+    if (pgOuvert === gi) h += pgPlages(pl, g, gi, segs);
+    return h + '</div>';
+  }).join('') + (pgOuvert === null ? '<div class="astuce">touche une pièce pour voir et régler ses plages</div>' : '');
+  $('pg-bas').innerHTML = pgAction(pl);
+}
+// les plages d'une pièce dépliée, dans l'ordre de la journée, puis le reste du temps
+function pgPlages(pl, g, gi, segs) {
+  const a = pgApercu(g, gi), src = (g.plagesJour && g.plagesJour[pgJour]) || [], vues = {};
+  segs.forEach(s => { vues[s.i] = true; });
+  if (pgSel && pgSel.g === gi) vues[pgSel.i] = true; // la plage en réglage reste dans la liste
+  const ordre = a.l.map((p, i) => i).filter(i => vues[i] && a.l[i].a > a.l[i].de).sort((x, y) => a.l[x].de - a.l[y].de);
+  if (vues[-1]) ordre.push(-1);
+  return '<div class="pg-plages">' + ordre.map(i => {
+    const reste = i === -1, t = reste ? a.base : a.l[i].t, sel = !!(pgSel && pgSel.g === gi && pgSel.i === i);
+    const lie = !reste && src[i] && (src[i].lieDe || src[i].lieA);
+    return '<button class="pg-p' + (sel ? ' sel' : '') + '" data-action="plage" data-i="' + i + '">' +
+      '<i class="pt" style="background:' + pgTeinte(t) + '"></i>' +
+      '<span class="h">' + (reste ? 'le reste du temps' : pgHeure(a.l[i].de) + ' à ' + pgHeure(a.l[i].a)) + (lie ? '<small>suit le réveil</small>' : '') + '</span>' +
+      '<span class="t opt">' + deg(t) + '</span></button>' + (sel ? pgEditeur(pl) : '');
+  }).join('') + '</div>';
+}
+function pgEditeur(pl) {
+  const cur = pgActuel(pl);
+  if (!cur) return '';
+  const n = pgAttente || cur, reste = pgSel.i === -1, rv = pgReveilDu(pl, pgJour);
+  const horaires = !reste && pgJour === 'semaine';
+  let h = '<div class="pg-ed">';
+  // une heure liée au réveil dit son écart dessous (« réveil -1 h »), sans couper « +1 h 30 »
+  const ecart = d => 'réveil ' + pgEcart(d).replace(/ /g, ' ');
+  if (horaires) {
+    h += pgCtl('début', cur.lieDe ? ecart(n.de - rv) : '', pgHeure(n.de), 'de', n.de !== cur.de);
+    h += pgCtl('fin', cur.lieA ? ecart(n.a - rv) : '', pgHeure(n.a), 'a', n.a !== cur.a);
+  }
+  h += pgCtl(occupe ? 'envoi' : 'température', '', deg(n.t), 't', n.t !== cur.t);
+  const enErreur = Date.now() < erreurJusqua;
+  const portee = enErreur ? erreurMsg : reste ? 'en dehors des plages, tous les jours'
+    : horaires ? 'en semaine, et le week-end suit avec son réveil' : 'en semaine et le week-end · les horaires se règlent sur la vue en semaine';
+  return h + '<div class="pg-pied"><div class="pg-portee' + (enErreur ? ' erreur' : '') + '">' + esc(portee) + '</div>' +
+    '<button class="pg-ok" data-action="ok">ok</button></div></div>';
+}
+function pgCtl(lab, sous, val, champ, modif) {
+  return '<div class="pg-ctl"><div class="lab3">' + esc(lab) + (sous ? '<small>' + esc(sous) + '</small>' : '') + '</div><div class="rg">' +
+    '<button data-action="pas" data-champ="' + champ + '" data-sens="-1" aria-label="moins"></button>' +
+    '<div class="val opt' + (modif ? ' modif' : '') + '">' + esc(val) + '</div>' +
+    '<button class="plus" data-action="pas" data-champ="' + champ + '" data-sens="1" aria-label="plus"></button></div></div>';
+}
+function pgAction(pl) {
+  const e = pl.etat;
+  if (pl.erreur) return '<div class="pg-explic erreur">' + esc(pl.erreur) + '</div>';
+  if (e === 'indisponible') return '<div class="pg-explic">le programme s\'enverra quand le thermostat répondra</div>';
+  if (e === 'actif') {
+    let h = '<div class="pg-explic">' + pl.nbZones + ' combinaisons de températures sur ' + (pl.maxZones || 12) + ' possibles' +
+      (pl.appliqueLe ? '<br>envoyé ' + esc(pl.appliqueLe) : '') + '</div>';
+    if (pl.precedent) {
+      h += '<button class="pg-lien" data-action="ancien">' + (pgArme === 'ancien'
+        ? 'touche encore pour repasser sur « ' + esc(String(pl.precedent).toLowerCase()) + ' »'
+        : 'revenir à « ' + esc(String(pl.precedent).toLowerCase()) + ' »') + '</button>';
+    }
+    if (pl.retouche) {
+      h += '<button class="pg-lien" data-action="origine">' + (pgArme === 'origine'
+        ? 'touche encore : tes retouches seront oubliées' : 'reprendre le programme d\'origine') + '</button>';
+    }
+    return h;
+  }
+  const lib = e === 'inactif' ? 'remettre ce programme' : e === 'modifie' ? 'envoyer les changements' : 'appliquer ce programme';
+  const sous = pl.erreurEnvoi ? esc(pl.erreurEnvoi)
+    : e === 'brouillon' ? 'crée le planning « ' + esc(String(pl.nom).toLowerCase()) + ' » dans netatmo et l\'active<br>ton planning actuel reste disponible'
+    : e === 'inactif' ? 'le planning en cours reste disponible' : 'le programme a changé depuis son envoi';
+  return '<button class="pg-act' + (occupe ? ' occupe' : '') + '" data-action="appliquer">' + (occupe ? 'envoi à netatmo' : lib) + '</button>' +
+    '<div class="pg-explic' + (pl.erreurEnvoi ? ' erreur' : '') + '">' + sous + '</div>';
+}
+
+// en arrivant sur l'écran : la journée d'aujourd'hui, tout replié
+function pgEntrer() { pgJour = pgAujourdhui(); pgOuvert = null; pgSel = null; pgArme = null; }
+// garde en vue ce qui vient de se déplier (la barre d'onglets couvre le bas de l'écran)
+function pgVoir(el) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), bas = window.innerHeight - 96;
+  if (r.bottom > bas) window.scrollBy({ top: Math.min(r.bottom - bas, r.top - 16), behavior: 'smooth' });
+}
+function pgLigneTouchee(gi) {
+  pgFlush();
+  pgSel = null;
+  pgOuvert = pgOuvert === gi ? null : gi;
+  rendreProgramme();
+  if (pgOuvert !== null) pgVoir($('pg-lignes').querySelector('[data-g="' + gi + '"]'));
+}
+function pgPlageTouchee(gi, i) {
+  if (occupe) return;
+  pgFlush();
+  pgSel = pgSel && pgSel.g === gi && pgSel.i === i ? null : { g: gi, i: i };
+  rendreProgramme();
+  if (pgSel) pgVoir($('pg-lignes').querySelector('.pg-ed'));
+}
+function pgFermer() { pgFlush(); pgSel = null; rendreProgramme(); }
+function pgChoixJour(j) {
+  pgFlush();
+  if (j !== pgJour) pgSel = null;
+  pgJour = j;
+  rendreProgramme();
+}
+// champ : 'de' (début), 'a' (fin) ou 't' (température), au quart d'heure et au demi-degré
+function pgPas(champ, sens) {
+  const pl = pgPlanning();
+  if (!pgSel || occupe || !pl) return;
+  const cur = pgActuel(pl), b = pl.bornes || { min: 12, max: 28, pas: 0.5 };
+  if (!cur) return;
+  const n = pgAttente || { de: cur.de, a: cur.a, t: cur.t };
+  if (champ === 't') n.t = Math.min(b.max, Math.max(b.min, Math.round((n.t + sens * b.pas) * 2) / 2));
+  else if (champ === 'de' && pgSel.i !== -1 && pgJour === 'semaine') n.de = Math.max(0, Math.min(Math.min(n.a - 15, 1425), n.de + sens * 15));
+  else if (champ === 'a' && pgSel.i !== -1 && pgJour === 'semaine') n.a = Math.max(n.de + 15, Math.min(n.de + 1425, n.a + sens * 15));
+  pgAttente = n;
+  clearTimeout(pgMinuteur);
+  pgMinuteur = setTimeout(pgEnvoi, 1500);
+  rendreProgramme();
+}
+function pgEnvoi() {
+  clearTimeout(pgMinuteur);
+  pgMinuteur = null;
+  const pl = pgPlanning(), n = pgAttente;
+  if (!n || !pgSel || !pl) { pgAttente = null; return null; }
+  const cur = pgActuel(pl), g = pl.groupes[pgSel.g];
+  if (!cur || !g || (n.t === cur.t && n.de === cur.de && n.a === cur.a)) { pgAttente = null; rendreProgramme(); return null; } // revenu au point de départ
+  return commande('planning/plage?g=' + encodeURIComponent(g.cle) + '&j=' + pgJour + '&i=' + pgSel.i + '&t=' + n.t +
+    (pgSel.i !== -1 && pgJour === 'semaine' ? '&de=' + n.de + '&a=' + n.a : ''));
+}
+function pgReveil(sens) {
+  const pl = pgPlanning();
+  if (occupe || !pl) return;
+  if (pgRv === null) pgRvJour = pgJour;
+  pgRv = Math.min(11 * 60, Math.max(5 * 60, (pgRv !== null ? pgRv : pgReveilDu(pl, pgJour)) + sens * 15));
+  clearTimeout(pgRvMinuteur);
+  pgRvMinuteur = setTimeout(pgRvEnvoi, 1500);
+  rendreProgramme();
+}
+function pgRvEnvoi() {
+  clearTimeout(pgRvMinuteur);
+  pgRvMinuteur = null;
+  const pl = pgPlanning();
+  if (pgRv === null || !pl) { pgRv = null; return null; }
+  if (pgRv === pgReveilDu(pl, pgRvJour)) { pgRv = null; rendreProgramme(); return null; } // revenu au point de départ
+  return commande('planning/reveil?j=' + pgRvJour + '&h=' + deux(Math.floor(pgRv / 60)) + ':' + deux(pgRv % 60));
+}
+// un réglage en attente part tout de suite (autre plage, autre journée, autre écran) ;
+// le serveur veut une seconde entre deux retouches : le réveil attend la plage
+async function pgFlush() {
+  const plage = pgMinuteur !== null, reveil = pgRvMinuteur !== null;
+  clearTimeout(pgMinuteur); clearTimeout(pgRvMinuteur);
+  pgMinuteur = pgRvMinuteur = null;
+  const envoi = plage ? pgEnvoi() : null;
+  if (envoi) await envoi;
+  if (reveil) {
+    if (envoi) await pause(1100);
+    await pgRvEnvoi();
+  }
+}
+async function pgAppliquer() {
+  if (occupe) return;
+  if (pgMinuteur !== null || pgRvMinuteur !== null) { await pgFlush(); await pause(1100); }
+  commande('planning/appliquer');
+}
+// revenir à l'ancien planning, reprendre le programme d'origine : un premier appui arme, le second confirme
+function pgConfirmer(action) {
+  if (occupe) return;
+  clearTimeout(pgArmeMinuteur);
+  if (pgArme !== action) {
+    pgArme = action;
+    pgArmeMinuteur = setTimeout(() => { pgArme = null; rendreProgramme(); }, 4000);
+    rendreProgramme();
+    return;
+  }
+  pgArme = null;
+  if (action === 'origine') { pgSel = null; pgOuvert = null; }
+  commande('planning/' + action);
+}
+$('programme').addEventListener('click', e => {
+  const b = e.target.closest('[data-jour],[data-rv],[data-action]');
+  if (!b) return;
+  if (b.hasAttribute('data-jour')) { pgChoixJour(b.getAttribute('data-jour')); return; }
+  if (b.hasAttribute('data-rv')) { pgReveil(+b.getAttribute('data-rv')); return; }
+  const action = b.getAttribute('data-action'), ligne = b.closest('[data-g]'), gi = ligne ? +ligne.getAttribute('data-g') : null;
+  if (action === 'ligne') pgLigneTouchee(gi);
+  else if (action === 'plage') pgPlageTouchee(gi, +b.getAttribute('data-i'));
+  else if (action === 'pas') pgPas(b.getAttribute('data-champ'), +b.getAttribute('data-sens'));
+  else if (action === 'ok') pgFermer();
+  else if (action === 'appliquer') pgAppliquer();
+  else if (action === 'ancien' || action === 'origine') pgConfirmer(action);
+});
 
 /* ---------- ménage : cette semaine et la suivante ---------- */
 function rendreMenage() {
@@ -585,7 +1042,10 @@ rendre();
 charger();
 setInterval(() => { if (document.visibilityState === 'visible') charger(); }, 60000);
 setInterval(nuit, 60000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') charger(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') charger();
+  else pgFlush(); // l'appli passe en arrière-plan : un réglage du programme en attente part tout de suite
+});
 </script>
 </body>
 </html>

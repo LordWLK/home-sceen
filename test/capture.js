@@ -5,7 +5,7 @@
    usage : node test/mock.js &  puis
            NODE_PATH=$(npm root -g) node test/capture.js [url] [dossier de sortie]
            … [url] [dossier] chauffage   (accueil, puis écrans pièces, détail et programme)
-           … [url] [dossier] mobile      (appli téléphone : ses six onglets au format iphone)
+           … [url] [dossier] mobile      (appli téléphone : ses six onglets au format iphone, et le programme)
    (playwright est installé en global dans l'environnement de dev ; chromium
     dans /opt/pw-browsers) */
 'use strict';
@@ -85,6 +85,19 @@ function chauffage(code) {
       await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(OUT, 'mobile-' + o + '.png') });
       console.log('→', path.join(OUT, 'mobile-' + o + '.png'));
+      if (o === 'chauffage') {
+        // le programme maison : vue d'ensemble, puis la salle de bain dépliée et sa première plage en réglage
+        await page.click('#ch-lien');
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: path.join(OUT, 'mobile-programme.png') });
+        console.log('→', path.join(OUT, 'mobile-programme.png'));
+        await page.click('#pg-lignes [data-g="3"] .pg-tete');
+        await page.waitForTimeout(300);
+        await page.click('#pg-lignes [data-g="3"] .pg-p >> nth=0');
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: path.join(OUT, 'mobile-programme-reglage.png') });
+        console.log('→', path.join(OUT, 'mobile-programme-reglage.png'));
+      }
       await ctx.close();
     }
     await browser.close();
